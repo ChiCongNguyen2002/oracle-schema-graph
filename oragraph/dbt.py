@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from .models import FLOW, SQL, Column, DbObject, Table
 from .sqljoins import NOT_ALIAS, TOKEN
 
+TWIN = "\0"  # after an alias that stands for more than one table
 MODEL, SOURCE, OWNER = "DBT MODEL", "DBT SOURCE", "DBT"
 SKIP_FOLDERS = {"target", "dbt_packages", "macros"}
 PROJECT_FOLDERS = SKIP_FOLDERS | {"models"}
@@ -200,6 +201,8 @@ class Project:
         self.unknown: set[tuple[str, str]] = set()
         self.model, self.shown, self.ctes = "", {}, {}
         self.touched: set[tuple[str, str]] = set()
+        self.doubts: list[tuple[str, list[str]]] = []  # a column, and the tables it may belong to
+        self.within: dict[str, list[Rel]] = {}
         self.nested: list[Rel] = []
         self.reading: set[str] = set()
         self.scopes: list[dict[str, Rel]] = []
@@ -330,6 +333,9 @@ class Project:
                 old["how"] = old["how"] if old["how"] == new["how"] else "calc"
                 old["code"] = old.get("code", old["exprs"]) + new.get("code", new["exprs"])
                 old["exprs"] = old["exprs"] + new["exprs"]
+                old["lines"] = old.get("lines", []) + new.get("lines", [])
+                if new.get("unsure"):
+                    old["unsure"] = old.get("unsure", []) + [u for u in new["unsure"] if u not in old.get("unsure", [])]
                 old["uses"] += [u for u in new["uses"] if u not in old["uses"]]
         if tokens:
             source, start = self.texts[self.model], tokens[0].start
@@ -399,7 +405,7 @@ class Project:
             parts = condition if condition and isinstance(condition[0], list) else conditions(condition)
             self.join(parts, names)
             info["inputs"].append({
-                "node": known.node, "name": known.label, "alias": alias.lower(), "join": join,
+                "node": known.node, "name": known.label, "alias": alias.split(TWIN)[0].lower(), "join": join,
                 "on": [self.text(p) for p in parts],
                 "extra": self.uncovered(alias, known, parts) if number else [],
             })
@@ -502,6 +508,10 @@ class Project:
                 name = tokens[i][1]
                 i += 1
             name = name or f"({len(names)})"
+            for one in found:
+                if one[1] == name:  # the same alias twice: neither table may hide the other
+                    one[1] = f"{name}{TWIN}{len(names)}"
+                    names[one[1]] = names.pop(name)
             names[name] = rel
             found.append([" ".join(words) or ("," if found else "FROM"), name, []])
             words, expect = [], False
@@ -552,16 +562,54 @@ class Project:
         column = parts[-1]
         if len(parts) > 1:
             rel = names.get(parts[-2])
+            if twins := self.twins(parts[-2], names):
+                rel = self.one_of(column, twins)
+                if rel is None:
+                    return None
             if rel is None:
                 self.unknown.add((self.model, ".".join(parts)))
         else:
             known = [r for r in names.values() if column in (r.table.columns if r.table else r.items)]
             open_ones = [r for r in names.values() if r.star or r.table and r.table.kind == SOURCE]
             rel = known[0] if known else open_ones[0] if len(open_ones) == 1 else None
+            if rel is None:
+                self.doubt(column, self.narrow(column, open_ones))
         if rel is None:
             return None
         self.touched.add((rel.node, column))
         return self.column_of(rel, column)
+
+    def doubt(self, column: str, rels: list[Rel]) -> None:
+        """The code does not say which table this column belongs to. That is told, not guessed."""
+        self.doubts.append((column, list(dict.fromkeys(r.node for r in rels))))
+
+    def narrow(self, column: str, rels: list[Rel]) -> list[Rel]:
+        """ALIAS.COLUMN was seen, with an alias of a few of these tables: the column is in one of those few."""
+        few = [r for r in self.within.get(column, []) if any(r is o for o in rels)]
+        return few or rels
+
+    def twins(self, alias: str, names: dict[str, Rel]) -> list[Rel]:
+        """Every table with this alias, when the code gave it to more than one."""
+        others = [r for a, r in names.items() if a.startswith(alias + TWIN)]
+        return [*others, names[alias]] if others and alias in names else []
+
+    def one_of(self, column: str, rels: list[Rel]) -> Rel | None:
+        """The only one of these tables that is known to have the column."""
+        known = [r for r in rels if column in (r.table.columns if r.table else r.items)]
+        if len(known) != 1:
+            self.doubt(column, known or rels)
+            self.within[column] = known or rels
+        return known[0] if len(known) == 1 else None
+
+    def told_doubts(self, since: int) -> dict:
+        """What was not clear since then, for the description of a column."""
+        merged: dict[str, list[str]] = {}
+        for column, nodes in self.doubts[since:]:
+            merged[column] = list(dict.fromkeys([*merged.get(column, []), *nodes]))
+        return {"unsure": [[c, nodes] for c, nodes in merged.items()]} if merged else {}
+
+    def line_of(self, tokens: Tokens) -> int:
+        return self.texts[self.model].count("\n", 0, tokens[0].start) + 1
 
     def column_of(self, rel: Rel, column: str) -> Item | None:
         if rel.table is None:
@@ -617,7 +665,7 @@ class Project:
             for rel in [names[tokens[0][1]]] if len(tokens) == 3 and tokens[0][1] in names else names.values():
                 for column in list(rel.table.columns if rel.table else rel.items):
                     items[column] = self.column_of(rel, column) or Item()
-                    found.append({"name": column, "how": "copy", "exprs": [column], "uses": [[rel.node, column]]})
+                    found.append({"name": column, "how": "copy", "exprs": [column], "uses": [[rel.node, column]], "lines": [self.line_of(tokens)]})
                 if not self.all_known(rel):
                     star = rel
                     found.append({"name": "*", "how": "star", "exprs": [self.text(tokens)], "uses": [[rel.node, "*"]]})
@@ -631,7 +679,7 @@ class Project:
                 name, expression = tokens[-1][1], tokens[:-1]
         column = plain(expression)
         name = name or (column[-1] if column else f"COT_{len(items) + 1}")
-        self.touched = set()
+        self.touched, since = set(), len(self.doubts)
         item = self.find(column, names) if column else None
         items[name] = item or Item(None, self.columns(expression, names))
         uses = sorted([node, used] for node, used in self.touched)
@@ -641,7 +689,7 @@ class Project:
             uses += [[one["node"], ROWS] for one in info["inputs"]]
         same = column and expression[0] != ("word", "CAST")
         found.append({"name": name, "how": ("copy" if column[-1] == name else "rename") if same else "calc",
-                      "exprs": [self.text(expression)], "uses": uses})
+                      "exprs": [self.text(expression)], "uses": uses, "lines": [self.line_of(expression)], **self.told_doubts(since)})
         if found[-1]["how"] == "calc":
             found[-1]["code"] = [self.original(expression)]
         return None

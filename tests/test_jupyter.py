@@ -36,7 +36,7 @@ class JupyterExport(unittest.TestCase):
             with self.assertRaises(InputError):
                 export(conn, ["x' OR 1=1"], tmp)
         self.assertEqual(rows, [{"OWNER": "S", "TEXT": "a,\n'b'"}, {"OWNER": "S", "TEXT": ""}])
-        self.assertEqual(len(log), 4)
+        self.assertEqual(len(log), 6)
         for sql in log:
             self.assertTrue(sql.startswith("SELECT"))
             self.assertIn("IN ('HR', 'SALES')", sql)

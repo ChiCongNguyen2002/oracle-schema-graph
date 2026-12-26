@@ -282,7 +282,7 @@ def read_units(kind: str, code: Code) -> tuple[list[Tokens], list[Unit]]:
         return [], [unit] if unit else []
     declared, units = [], []
     for i, one in enumerate(tokens):
-        if one != ("word", "PACKAGE") or i and tokens[i - 1][1] not in ("REPLACE", "CREATE", "EDITIONABLE", "NONEDITIONABLE"):
+        if one != ("word", "PACKAGE") or i and tokens[i - 1][1] not in ("REPLACE", "CREATE", "EDITIONABLE", "NONEDITIONABLE", ";", "/"):
             continue
         parser.at = i
         parser.until("IS", "AS")

@@ -77,7 +77,7 @@ Trình duyệt tự mở ra sơ đồ. Muốn tắt thì quay lại terminal b�
 
 ## Làm quen trong 5 phút
 
-Dữ liệu mẫu là một cửa hàng bịa: có đơn hàng, khách, tiền hoàn và báo cáo doanh thu. Làm theo ba việc dưới đây là bạn biết dùng gần hết tool.
+Dữ liệu mẫu là một cửa hàng bịa: có đơn hàng, khách, tiền hoàn và báo cáo doanh thu. Làm theo các việc dưới đây là bạn biết dùng gần hết tool.
 
 ### 1. Nhìn toàn cảnh
 
@@ -116,6 +116,18 @@ View này tính tổng phí ship, nhưng lại ghép đơn hàng với chi tiế
 
 Câu SQL vẫn chạy, không báo lỗi gì, chỉ có số là sai. Oragraph nhìn vào khoá chính để nhận ra kiểu lỗi này.
 
+### 4. Code nằm ở nhiều nơi
+
+Dữ liệu đi qua cả Hadoop, Spark, dbt rồi mới vào Oracle? Dùng lệnh `lookup`: gõ một bảng, đường đi của nó qua cả bốn nơi hiện ra trên cùng một hình, bấm vào ô nào thì bung ô đó.
+
+```
+py -m oragraph lookup demo-4nguon
+```
+
+![Mỗi nguồn một dải màu: dữ liệu đi từ Hadoop qua dbt, JupyterLab, Oracle tới nơi đang dùng](docs/tra-cuu.jpg)
+
+Lệnh `explain` cho cùng câu trả lời bằng vài dòng chữ, để đưa cho AI thay cho cả file code. Xem [hướng dẫn tra cứu](docs/tra-cuu.md).
+
 ### Bảng thao tác nhanh
 
 | Muốn | Làm |
@@ -127,7 +139,7 @@ Câu SQL vẫn chạy, không báo lỗi gì, chỉ có số là sai. Oragraph n
 | Quay lại | **Quay lại** hoặc **Toàn cảnh** |
 | Xem khoá và cách join giữa các bảng | **Quan hệ bảng** ở trên cùng |
 
-Nên mở cửa sổ rộng từ 1360 điểm ảnh để thấy đủ ba cột. Muốn thử thêm, thay `demo-dwh` bằng `demo-sqldeveloper` (ba database) hoặc `demo-dbt` (model dbt).
+Nên mở cửa sổ rộng từ 1080 điểm ảnh để thấy đủ ba cột. Muốn thử thêm, thay `demo-dwh` bằng `demo-sqldeveloper` (ba database) hoặc `demo-dbt` (model dbt).
 
 ## Dùng với Oracle của bạn
 

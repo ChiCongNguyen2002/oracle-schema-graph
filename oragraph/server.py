@@ -119,7 +119,7 @@ class Server(ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = os.name != "nt"  # on Windows this would let two programs share the port
 
-    def __init__(self, folder: Path | None, port: int = 0):
-        super().__init__(("127.0.0.1", port), Handler)
+    def __init__(self, folder: Path | None, port: int = 0, handler: type = Handler):
+        super().__init__(("127.0.0.1", port), handler)
         self.folder = folder
         self.url = f"http://127.0.0.1:{self.server_port}/"

@@ -184,8 +184,7 @@ def foreign_keys(db: Database, databases: list[Database]) -> tuple[list[Relation
 
 
 def build(folder: Path) -> Model:
-    tables: dict[str, Table] = {}
-    loaded, merged, warnings = [], {}, []
+    loaded, warnings = [], []
     for path, files, name in find_databases(folder):
         schema, more = load_folder(path, files, name)
         for item in [*schema.tables.values(), *schema.objects.values()]:
@@ -193,11 +192,16 @@ def build(folder: Path) -> Model:
         if not schema.tables:
             more.append("không có bảng nào.")
         warnings += [f"[{name}] {w}" if name else w for w in more]
-        tables.update((t.id, t) for t in schema.tables.values())
         loaded.append(Database(name, schema))
-    if not tables:
+    if not any(db.schema.tables for db in loaded):
         raise InputError(f"Không thấy bảng nào trong {folder}. Cần file .sql xuất từ Tools > Database Export của SQL Developer, "
                          "hoặc columns.csv.")
+    return assemble(loaded, warnings, folder)
+
+
+def assemble(loaded: list[Database], warnings: list[str], folder: Path | None = None, guesses: bool = True) -> Model:
+    """Connect what was read from each database."""
+    tables, merged = {t.id: t for db in loaded for t in db.schema.tables.values()}, {}
     guessed: set[str] = set()
     by_name: dict[str, list[Table]] = {}
     for table in tables.values():
@@ -214,7 +218,7 @@ def build(folder: Path) -> Model:
     warnings += sorted(guessed)
     databases = [{t.id: t for t in db.schema.tables.values()} for db in loaded if db.schema.tables]
 
-    decisions, more = load_decisions(folder, tables)
+    decisions, more = load_decisions(folder, tables) if folder else ({}, [])
     warnings += more
     for key, (answer, relation) in decisions.items():
         existing = merged.get(key)
@@ -230,7 +234,7 @@ def build(folder: Path) -> Model:
                 del merged[key]
 
     sure, ambiguous = [], []
-    for found in databases:
+    for found in databases if guesses else []:
         more_sure, more_ambiguous = guess_relations(found, list(merged.values()))
         sure += more_sure
         ambiguous += more_ambiguous

@@ -9,7 +9,10 @@ from pathlib import Path
 
 from . import __version__
 from .builder import build
+from .catalog import Catalog
+from .explain import explain
 from .graph import find_path, neighbourhood, pick_table
+from .lookup import LookupServer, remember, remembered
 from .models import CROSS, GUESS, LABEL, InputError
 from .queries import write_queries
 from .render import mermaid_text, tree_text, write_output
@@ -27,6 +30,7 @@ def build_parser() -> argparse.ArgumentParser:
     q = commands.add_parser("queries", help="tạo file SQL đã điền tên schema để chạy trong SQL Developer")
     q.add_argument("schemas", nargs="+", metavar="SCHEMA")
     q.add_argument("-o", "--out", type=Path, default=Path("queries"))
+    q.add_argument("--dba", action="store_true", help="dùng bảng DBA_ thay cho ALL_, khi tài khoản có quyền xem danh mục nhưng không thấy trong ALL_")
     q.set_defaults(run=run_queries)
 
     b = commands.add_parser("build", help="đọc CSV và tạo sơ đồ")
@@ -40,6 +44,17 @@ def build_parser() -> argparse.ArgumentParser:
     u.add_argument("--port", type=int, default=0, help="mặc định tự chọn cổng trống")
     u.add_argument("--no-open", action="store_true", help="không tự mở trình duyệt")
     u.set_defaults(run=run_ui)
+
+    k = commands.add_parser("lookup", help="tra cứu: gõ một bảng, xem nó đi từ đâu tới đâu qua Oracle, dbt, Python và Hadoop")
+    k.add_argument("folders", type=Path, nargs="*", help="các thư mục code trên máy. Bỏ trống thì dùng lại lần trước")
+    k.add_argument("--port", type=int, default=0, help="mặc định tự chọn cổng trống")
+    k.add_argument("--no-open", action="store_true", help="không tự mở trình duyệt")
+    k.set_defaults(run=run_lookup)
+
+    e = commands.add_parser("explain", help="trả lời ngắn bằng chữ về một bảng (BANG) hoặc một cột (BANG.COT), để AI đọc cho ít tốn token")
+    e.add_argument("name", help="BANG, SCHEMA.BANG, BANG.COT hoặc tên procedure")
+    e.add_argument("-i", "--input", type=Path, nargs="+", dest="folders", default=[], help="mặc định dùng các thư mục của lệnh lookup lần trước")
+    e.set_defaults(run=run_explain)
 
     s = commands.add_parser("show", help="in các bảng nối với một bảng")
     s.add_argument("table")
@@ -65,7 +80,7 @@ def load_schema(out: Path) -> dict:
 
 
 def run_queries(args: argparse.Namespace) -> int:
-    for path in write_queries(args.schemas, args.out):
+    for path in write_queries(args.schemas, args.out, args.dba):
         print(path)
     return 0
 
@@ -86,8 +101,26 @@ def run_build(args: argparse.Namespace) -> int:
     return 0
 
 
+def run_explain(args: argparse.Namespace) -> int:
+    print(explain(Catalog(args.folders or remembered()), args.name), end="")
+    return 0
+
+
+def run_lookup(args: argparse.Namespace) -> int:
+    folders = args.folders or remembered()
+    print("Đang đọc code…", flush=True)
+    server = LookupServer(folders, args.port)
+    if args.folders:
+        remember(folders)
+    return serve(server, args)
+
+
 def run_ui(args: argparse.Namespace) -> int:
-    with Server(args.input, args.port) as server:
+    return serve(Server(args.input, args.port), args)
+
+
+def serve(server: Server, args: argparse.Namespace) -> int:
+    with server:
         print(f"Đang chạy ở {server.url} (chỉ máy này mở được). Bấm Ctrl+C để tắt.", flush=True)
         if not args.no_open:
             webbrowser.open(server.url)

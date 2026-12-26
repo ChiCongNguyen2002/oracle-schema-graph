@@ -1,0 +1,9 @@
+TB_DANG_NHAP|YES|14|Bảng đăng nhập app theo ngày, tuần, tháng
+TB_TMP_DANG_NHAP|NO|7|Bảng tạm, Spark ghi đè mỗi ngày
+TB_TMP_GHEP|NO|11|
+TB_HOP_DONG|YES|9|Hợp đồng của khách
+TB_UU_DAI|NO|6|Ưu đãi đang có của khách
+TB_THONG_BAO|YES|5|Thông báo đã gửi
+TB_KHACH_QUAY_LAI|NO|6|Tỉ lệ khách quay lại
+TB_KPI_TUAN|NO|5|KPI tuần gửi ban lãnh đạo
+TB_NHAT_KY|NO|4|

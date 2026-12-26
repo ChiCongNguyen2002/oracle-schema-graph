@@ -74,7 +74,7 @@ def around(a: tuple, b: tuple) -> bool:
 
 class Oracle(Project):
     after_from = AFTER_FROM - {"QUALIFY", "LIMIT", "WINDOW", "SORT", "DISTRIBUTE"} | {"CONNECT", "START", "FETCH", "OFFSET", "FOR", "MODEL"}
-    KEPT = ("model", "shown", "ctes", "touched", "nested", "scopes", "owner", "code", "writers", "values", "records", "cursors",
+    KEPT = ("model", "shown", "ctes", "touched", "doubts", "nested", "scopes", "owner", "code", "writers", "values", "records", "cursors",
             "opened", "strings", "context", "also", "calc", "path", "older", "order", "ahead", "table_of", "read_ids", "rows", "group")
 
     def __init__(self, db: str, find, objects: list[DbObject], tables: dict[str, Table]):
@@ -126,7 +126,7 @@ class Oracle(Project):
 
     def reset(self, model: str, code: Code, owner: str) -> None:
         self.model, self.shown, self.ctes, self.touched, self.nested, self.scopes = model, {}, {}, set(), [], []
-        self.code, self.owner = code, owner
+        self.code, self.owner, self.doubts = code, owner, []
         self.writers: dict[str, list[tuple[str, tuple]]] = {}  # table id: (step, context)
         self.values: dict[str, list[tuple[str, str, tuple]]] = {}  # variable: (step, column, context)
         self.records: dict[str, Rel] = {}
@@ -349,6 +349,9 @@ class Oracle(Project):
         column = parts[-1]
         if len(parts) > 1:
             rel = next((s[parts[-2]] for s in scopes if parts[-2] in s), None)
+            if twins := next((t for s in scopes if (t := self.twins(parts[-2], s))), []):
+                rel = self.one_of(column, twins)
+                return self.hit(rel, column) if rel else None
             if rel:
                 return self.hit(rel, column)
             if ".".join(parts[-2:]) in self.values:
@@ -369,8 +372,13 @@ class Oracle(Project):
             return Item()
         for scope in scopes:
             open_ones = [r for r in scope.values() if not self.all_known(r)]
-            if len(open_ones) == 1 and len(scope) == 1:
+            if len(open_ones) == 1:  # the columns of the others are known, and it is not among them
                 return self.hit(open_ones[0], column)
+            if open_ones:
+                self.doubt(column, self.narrow(column, open_ones))
+                return None
+        if scopes and any(scopes):
+            self.doubt(column, [])
         return None
 
     def value(self, name: str) -> Item:
@@ -706,7 +714,7 @@ class Oracle(Project):
     def expression(self, name: str, tokens: Tokens, names: dict[str, Rel]) -> dict:
         """One value: what it is made of."""
         found: list[dict] = []
-        self.touched = set()
+        self.touched, since = set(), len(self.doubts)
         kept, self.nested = self.nested, []
         column = plain(tokens)
         if column:
@@ -714,9 +722,10 @@ class Oracle(Project):
         else:
             self.columns(tokens, names)
         uses = sorted([node, used] for node, used in self.touched)
-        same = column and uses and tokens[0] != ("word", "CAST")
+        unsure = self.told_doubts(since)
+        same = column and (uses or unsure) and tokens[0] != ("word", "CAST")
         found = {"name": name, "how": ("copy" if column[-1] == name else "rename") if same else "calc",
-                 "exprs": [self.text(tokens)], "uses": uses, "nested": self.nested}
+                 "exprs": [self.text(tokens)], "uses": uses, "nested": self.nested, "lines": [self.line_of(tokens)], **unsure}
         if found["how"] == "calc":
             found["code"] = [self.original(tokens)]
         self.nested = kept
@@ -797,7 +806,7 @@ class Oracle(Project):
         if len(names) != len(columns) or any(c["how"] == "star" for c in columns):
             return
         for column, name in zip(columns, names):
-            if column["how"] in ("copy", "rename") and not column["uses"]:
+            if column["how"] in ("copy", "rename") and not column["uses"] and not column.get("unsure"):
                 column["how"], column["code"] = "calc", list(column["exprs"])
             elif column["how"] in ("copy", "rename"):
                 last = column["exprs"][0].split(".")[-1].strip('" ').upper()
@@ -917,6 +926,9 @@ class Oracle(Project):
             pipeline["unread"] = [n - skipped for n in pipeline["unread"]]
         for step in steps:
             step["line"] -= skipped
+            for column in step["columns"]:
+                if "lines" in column:
+                    column["lines"] = [n - skipped for n in column["lines"]]
             if "head" in step:
                 step["head"] = [n - skipped for n in step["head"]]
         writes = [s for s in steps if "target" in s]
@@ -1222,6 +1234,9 @@ class Oracle(Project):
                     continue
                 same["how"] = same["how"] if same["how"] == column["how"] else "calc"
                 same["code"] = same.get("code", same["exprs"]) + column.get("code", column["exprs"])
+                same["lines"] = same.get("lines", []) + column.get("lines", [])
+                if column.get("unsure"):
+                    same["unsure"] = same.get("unsure", []) + column["unsure"]
                 same["exprs"] = same["exprs"] + column["exprs"]
                 same["uses"] = same["uses"] + [u for u in column["uses"] if u not in same["uses"]]
                 same["when"] = [*same["when"], when]

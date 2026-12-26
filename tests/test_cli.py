@@ -100,7 +100,7 @@ class Demo(unittest.TestCase):
     def test_queries_are_filled(self):
         code, _ = self.run_cli("queries", "hr", "SALES", "-o", self.tmp / "q")
         self.assertEqual(code, 0)
-        self.assertEqual(len(list((self.tmp / "q").iterdir())), 5)
+        self.assertEqual(len(list((self.tmp / "q").iterdir())), 7)
         self.assertIn("IN ('HR', 'SALES')", (self.tmp / "q" / "01_columns.sql").read_text("utf-8"))
         self.assertEqual(self.run_cli("queries", "x' OR 1=1", "-o", self.tmp / "bad")[0], 2)
         self.assertFalse((self.tmp / "bad").exists())

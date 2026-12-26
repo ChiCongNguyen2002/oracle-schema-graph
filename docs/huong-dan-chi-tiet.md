@@ -61,7 +61,7 @@ Mở lên đầu tiên khi có view, procedure, function, package, trigger hoặ
 - Bấm một bước để xem lấy từ đâu, ghép thế nào, giữ dòng nào, tính cột gì. SQL tự cuộn tới và tô màu đoạn đó.
 - Bảng do code ghi có trang riêng: bước nào ghi, ai đọc, từng cột đến từ đâu.
 - Số dòng tính theo từng view hoặc package body, không theo cả file export.
-- Cửa sổ hẹp hơn 1360 điểm ảnh thì SQL nằm dưới phần giải thích.
+- Cửa sổ hẹp hơn 1080 điểm ảnh thì SQL nằm dưới phần giải thích.
 - Câu tiếng Việt được dịch máy móc từ SQL. Dạng nào không chắc thì để nguyên SQL.
 
 **Hai cảnh báo hay gặp.** Cả hai là chỗ nên xem lại, chưa chắc là lỗi:
@@ -141,6 +141,8 @@ Dùng Copilot CLI thì mở terminal trong `out/` rồi chạy. AI trên cloud s
 | `ui` hoặc `ui data` | Mở giao diện. Thêm `--port 8000` để chọn cổng, `--no-open` để không tự mở trình duyệt |
 | `build data` | Tạo thư mục `out/`. Thêm `--open` để mở luôn |
 | `queries SCHEMA...` | Tạo file SQL đã điền tên schema |
+| `lookup THU_MUC...` | Tra cứu qua Oracle, dbt, Python và Hadoop. Xem [hướng dẫn tra cứu](tra-cuu.md) |
+| `explain BANG` hoặc `BANG.COT` | Câu trả lời ngắn bằng chữ, dùng cho AI |
 | `show ORDERS` | In các bảng nối với `ORDERS`. Thêm `--depth 2`, `--no-guess`, `--format mermaid` hoặc `json` |
 | `path SHIPMENTS CUSTOMERS` | Tìm cách join giữa hai bảng |
 
@@ -175,6 +177,10 @@ Mở bằng `ui data` thì xuất lại file xong chỉ cần tải lại trang.
 | `graph.py` | Tìm bảng lân cận và đường join |
 | `render.py` | Tạo thư mục kết quả |
 | `viewer.html` | Giao diện |
+| `scan.py`, `catalog.py` | Quét nhanh nhiều thư mục: chương trình nào đọc, ghi, gọi cái gì |
+| `lookup.py` | Trang tra cứu |
+| `picture.py` | Gộp Oracle, dbt, Python và file SQL thành một hình |
+| `explain.py` | Câu trả lời bằng chữ |
 | `server.py` | Trang trên máy cho lệnh `ui` |
 | `jupyter.py` | Tuỳ chọn: xuất CSV từ notebook, dùng kết nối Oracle do bạn tự đưa vào |
 

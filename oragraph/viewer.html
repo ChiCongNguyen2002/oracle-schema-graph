@@ -481,7 +481,7 @@ main.in-layers > .layers { display: grid; grid-template: auto minmax(0, 54fr) mi
 .layers .lay-sql { grid-area: 3 / 2 / 4 / 3; }
 .no-sql .lay-read { grid-row: 2 / 4; }
 .no-sql .lay-sql { display: none; }
-@media (min-width: 1360px) {
+@media (min-width: 1080px) {
   /* Something is open: map, explanation and SQL side by side, each as tall as the window. */
   main.in-layers > .layers.reading { grid-template: auto minmax(0, 1fr) / minmax(390px, 28%) minmax(0, 1fr) minmax(0, 1.12fr); }
   .layers.reading .lay-left { grid-area: 2 / 1 / 3 / 2; }
@@ -490,7 +490,15 @@ main.in-layers > .layers { display: grid; grid-template: auto minmax(0, 54fr) mi
   .layers.reading.no-sql .lay-read { grid-area: 2 / 2 / 3 / 4; }
   .layers.reading .lay-sample th, .layers.reading .lay-sample td { padding-left: 9px; padding-right: 7px; }
 }
-@media (min-width: 1360px) and (max-width: 1439px) {
+@media (min-width: 1080px) and (max-width: 1359px) {
+  main.in-layers > .layers.reading { grid-template-columns: minmax(300px, 26%) minmax(0, 1fr) minmax(0, 1.12fr); }
+  .layers.reading .lay-code { font-size: 12px; }
+  main.in-layers > .layers.reading.road { grid-template-columns: minmax(390px, 35%) minmax(0, 1fr) minmax(0, 1.1fr); }
+}
+@media (min-width: 1360px) {
+  main.in-layers > .layers.reading.road { grid-template-columns: minmax(470px, 33%) minmax(0, 1fr) minmax(0, 1.12fr); }
+}
+@media (min-width: 1080px) and (max-width: 1439px) {
   .layers.reading .lay-sample th, .layers.reading .lay-sample td { padding-left: 6px; padding-right: 3px; font-size: 12px; }
   .layers.reading .lay-sample th small { font-size: 10.5px; }
 }
@@ -514,6 +522,7 @@ body.in-layers .search input { font-size: 13.5px; }
 .lay-svg { flex: none; margin: auto; display: block; }
 .lay-key-row { flex: none; display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 7px 18px 10px; font-size: 12px; color: var(--muted); }
 .lay-key-row span { display: inline-flex; align-items: center; gap: 6px; }
+.lay-key-row em { font-style: normal; }
 .lay-key-row svg { width: 26px; height: 8px; }
 .lay-line { fill: none; stroke: var(--edge); stroke-width: 1.6; }
 .lay-line.join { stroke: var(--indigo); stroke-dasharray: 6 4; }
@@ -743,6 +752,8 @@ details.lay-join > .lay-case { width: calc(100% - 30px); }
 .role-loop { --role: var(--indigo); }
 .role-call { --role: var(--violet); }
 .role-ask { --role: var(--amber); }
+.role-python { --role: var(--orange); }
+.lookup .role-program, .lookup .role-call { --role: var(--blue); }
 .lay-line.next { stroke: var(--muted-2); stroke-width: 1.3; stroke-dasharray: 2 4; }
 .lay-when { display: block; margin-bottom: 2px; font-size: 12.5px; font-weight: 600; color: var(--blue); overflow-wrap: anywhere; }
 .lay-steps .inner { margin-left: 30px; }
@@ -759,6 +770,9 @@ details.lay-join > .lay-case { width: calc(100% - 30px); }
 .lay-item b { display: block; font: 600 13px/1.4 var(--mono); color: var(--ink); overflow-wrap: anywhere; }
 .lay-item small { display: block; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
 .lay-item .n { flex: none; }
+.lay-note-file { margin: 0 0 8px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); }
+.lay-note-file summary { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+.lay-note-file p { margin: 8px 0 0; white-space: pre-wrap; font-size: 13px; }
 .lay-open { margin-bottom: 18px !important; }
 .lay-key-row span[hidden], body:not(.oracle) .for-oracle { display: none; }
 .lay-chip .plain { font: 600 13px var(--sans); }
@@ -767,9 +781,123 @@ details.lay-join > .lay-case { width: calc(100% - 30px); }
 .lay-node.fill .face, .lay-node.take .face { fill: var(--card); stroke-width: 1; }
 .lay-node.fill .name, .lay-node.take .name { font-size: 11.8px; }
 .lay-node.fill.on .face, .lay-node.take.on .face { fill: var(--role); }
+.band-name { font: 650 13px var(--sans); fill: var(--ink); }
+.band-sub { font: 400 12px var(--sans); fill: var(--muted); }
+.band-sign { fill: none; stroke: var(--role); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.lay-lane rect { fill: color-mix(in srgb, var(--role) 5%, var(--panel)); stroke: color-mix(in srgb, var(--role) 34%, transparent); }
+.lay-lane .band-name { fill: color-mix(in srgb, var(--role) 72%, var(--ink)); }
+/* A line that passes under the name of a band stops just around the letters. */
+.band-head text { paint-order: stroke; stroke: color-mix(in srgb, var(--role) 5%, var(--panel)); stroke-width: 7px; stroke-linejoin: round; }
+.lay-node.more .face { stroke: none; }
+.lay-node.more .sign { display: none; }
+@media (min-width: 900px) {
+}
+.lay-story { margin-top: 6px !important; font-size: 15px; line-height: 1.6; color: var(--ink); }
+.lay-answer .others { margin-top: 10px !important; }
+.lay-quick .says { color: var(--ink); }
+.lay-crumb .ai { margin-left: auto; }
+.lay-line-word { font: 600 12px var(--sans); fill: var(--ink-2); stroke: var(--panel, var(--card)); stroke-width: 4; paint-order: stroke; stroke-linejoin: round; pointer-events: none; }
+.lay-row.back { gap: 10px; }
+.lay-row.back .lay-turn { border-color: var(--accent, var(--role)); color: var(--accent-ink, var(--ink)); font-weight: 600; }
+.lay-head { overflow-wrap: anywhere; }
+.lay-doubts { margin: 0 0 20px; padding: 12px 14px 10px; border-radius: 10px; background: var(--amber-soft); }
+.lay-doubts h2 { margin: 0 0 8px; font: 650 15px var(--sans); color: var(--ink); }
+.lay-doubts ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.lay-doubt { display: flex; align-items: center; gap: 8px; border-radius: 8px; }
+.lay-doubt:hover, .lay-doubt.on { background: color-mix(in srgb, var(--amber) 16%, transparent); }
+.lay-doubt .go { flex: 1; min-width: 0; display: flex; gap: 9px; padding: 6px; border: 0; background: none; color: var(--ink); font: 400 13.5px/1.45 var(--sans); text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.lay-doubt small { display: block; font-size: 12px; color: var(--muted); }
+.lay-doubt .dot { flex: none; width: 21px; height: 21px; border-radius: 50%; background: var(--amber); color: var(--card); font: 700 12px/21px var(--sans); text-align: center; }
+.lay-doubt .ask { flex: none; margin-right: 6px; font-size: 12px; white-space: nowrap; }
+.lay-doubts summary { margin-top: 6px; font-size: 12.5px; color: var(--muted); cursor: pointer; }
+.lay-node.doubt > .face { stroke: var(--amber); stroke-width: 2.6; }
+.doubt-mark circle { fill: var(--amber); stroke: var(--card); stroke-width: 2; }
+.doubt-mark text { font: 700 11.5px var(--sans); fill: var(--card); }
+.lay-node.small .name { font-size: 12.2px; }
+.lay-node .does { font-size: 12px; fill: var(--ink); }
+.lay-node.on .does { fill: var(--card); }
+.lay-node .word { font: 500 11px var(--sans); fill: var(--muted); }
+.lay-node .turn-dot { fill: var(--role); stroke: var(--card); stroke-width: 2; }
+.lay-node .turn-no { font: 700 11px var(--sans); fill: var(--card); }
+.lay-quick { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; }
+.lay-quick li { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: baseline; line-height: 1.55; }
+.lay-quick .dot { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 700 12px var(--sans); background: var(--role); color: var(--card); }
+.lay-quick .dot.plain { background: none; color: var(--muted); }
+.lay-quick .from { color: var(--muted); }
+.lay-quick .one { white-space: nowrap; }
 .lay-node.on > .lay-node:not(.on) .name { fill: var(--ink); }
 .lay-node.on > .lay-node:not(.on) .sign { stroke: var(--role); }
 .lay-node .back.whole { stroke: var(--role); stroke-width: 1.5; }
+.lay-map-head h1 { margin: 0; font: 650 20px/1.3 var(--sans); letter-spacing: -0.01em; color: var(--ink); }
+.lay-map-head h1 code { font: 700 20px/1.3 var(--mono); }
+.lay-map-head h1 + p { margin: 2px 0 0; font-size: 14px; color: var(--ink-2); }
+.lay-map-head { position: relative; }
+#lay-map-title:has(.lay-switch) { flex: 1; padding-right: 250px; }
+.lay-switch { position: absolute; top: 6px; right: 14px; display: flex; padding: 3px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); }
+.lay-switch button { padding: 5px 12px; border: 0; border-radius: 6px; background: none; font: 600 13px var(--sans); color: var(--muted); }
+.lay-switch button[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); }
+.lay-node.brief .title { font: 700 14px var(--mono); fill: var(--ink); }
+.lay-node.brief .small-name { font: 600 13px var(--mono); fill: var(--ink); }
+.lay-node.brief .sub { font: 500 13px var(--sans); fill: var(--muted); }
+.lay-node.brief .point, .lay-node.brief .label { font: 400 13px var(--sans); fill: var(--ink-2); }
+.lay-node.brief .label { font-weight: 650; fill: var(--ink); }
+.lay-node.brief .dot { fill: var(--role); }
+.lay-node.brief .turn-no { font-size: 13px; }
+.lay-node.brief.pack .face, .lay-node.brief.user .face, .lay-node.brief.users .face { fill: var(--card); }
+.lay-node.brief.users > .face { stroke: var(--line); }
+.lay-node.brief.row .face { fill: transparent; stroke: none; }
+.lay-node.brief.row:hover .face { fill: color-mix(in srgb, var(--role) 12%, transparent); }
+.lay-node.brief.goal > .face { fill: var(--role); }
+.lay-node.brief.goal > .title, .lay-node.brief.goal > .point, .lay-node.brief.goal > .sub { fill: var(--card); }
+.lay-node.brief.goal > .sign { stroke: var(--card); }
+.lay-node.brief.goal > .dot { fill: var(--card); }
+.lay-node.brief.fix .face { fill: var(--card); stroke: var(--role); stroke-width: 1; }
+.lay-node.brief.fix .small-name { font-size: 12.5px; }
+.lay-page .lay-gist { margin: 0 0 20px; padding: 12px 14px; border-radius: 10px; background: var(--accent-soft); font-size: 15px; line-height: 1.6; color: var(--ink); }
+.lay-deep { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); }
+.lay-deep > summary { font-weight: 600; color: var(--accent); cursor: pointer; }
+.lay-deep[open] > summary { margin-bottom: 16px; }
+.lay-node.brief .words { font: 650 14px var(--sans); fill: var(--ink); }
+.lay-node.brief .code { font: 500 12px var(--mono); fill: var(--muted); }
+.lay-node.brief .code.strong, .lay-node.brief.user .code { font-weight: 600; fill: var(--ink); }
+.lay-node.brief.goal > .words, .lay-node.brief.goal > .code { fill: var(--card); }
+.lay-head h1.mono { font-family: var(--mono); }
+.lay-home { display: inline-block; padding: 1px 8px; border-radius: 6px; background: color-mix(in srgb, var(--role) 13%, transparent); color: color-mix(in srgb, var(--role) 78%, var(--ink)); font: 600 12px/1.6 var(--sans); white-space: nowrap; }
+.lay-key-facts { margin: 0 0 14px; gap: 0; border-top: 1px solid var(--line-soft); }
+.lay-key-facts .lay-fact { display: grid; grid-template-columns: 78px minmax(0, 1fr); align-items: start; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line-soft); }
+.lay-key-facts dt { padding-top: 4px; font-size: 13px; }
+.lay-key-facts dd { margin: 0; padding-top: 2px; font: 400 14px/1.6 var(--sans); color: var(--ink); }
+.lay-key-facts .dim { color: var(--ink-2); }
+.lay-from { display: grid; grid-template-columns: 70px minmax(0, 1fr); align-items: start; }
+.lay-from + .lay-from { margin-top: 7px; }
+.lay-from .lay-home { justify-self: start; margin-top: 3px; }
+.lay-tiles { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.lay-tile { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 3px 9px 3px 7px; border: 1px solid color-mix(in srgb, var(--role) 45%, transparent); border-radius: 7px; background: color-mix(in srgb, var(--role) 7%, var(--card)); color: var(--ink); font: 600 12.5px/1.5 var(--mono); cursor: pointer; overflow-wrap: anywhere; text-align: left; }
+.lay-tile:hover { border-color: var(--role); background: color-mix(in srgb, var(--role) 14%, var(--card)); }
+.lay-tile svg { flex: none; color: var(--role); }
+.lay-tile small { font: 400 12px/1.5 var(--sans); color: var(--ink-2); }
+.lay-kept { margin: 16px 0; }
+.lay-kept-step { margin: 10px 0 0; }
+.lay-kept-step ul { margin: 3px 0 0; padding-left: 18px; line-height: 1.6; }
+.lay-kept-step code { overflow-wrap: anywhere; }
+.lay-meaning { margin: 18px 0 22px; padding: 12px 16px 13px; border-left: 3px solid var(--amber); border-radius: 0 10px 10px 0; background: color-mix(in srgb, var(--amber) 8%, var(--card)); font-size: 14px; line-height: 1.6; }
+.lay-meaning.empty { border-left-style: dashed; background: none; }
+.lay-meaning h3 { margin: 0 0 4px; font-size: 13.5px; }
+.lay-meaning p { margin: 0; color: var(--ink); }
+.lay-meaning ul { margin: 5px 0 0; padding-left: 18px; }
+.lay-head .lay-row.real { display: flex; align-items: center; gap: 10px; margin: 6px 0 0; }
+.lay-shelves { display: grid; grid-template-columns: repeat(auto-fit, minmax(138px, 1fr)); gap: 8px; margin-bottom: 14px; }
+.lay-shelves button { display: flex; align-items: center; gap: 11px; padding: 11px 14px; border: 1px solid color-mix(in srgb, var(--role) 32%, transparent); border-radius: 10px; background: color-mix(in srgb, var(--role) 5%, var(--card)); text-align: left; }
+.lay-shelves button[aria-selected="true"] { border-color: var(--role); box-shadow: inset 0 0 0 1px var(--role); background: color-mix(in srgb, var(--role) 13%, var(--card)); }
+.lay-shelves b { display: block; font-size: 14px; color: var(--ink); }
+.lay-shelves small { font-size: 12.5px; color: var(--muted); }
+.lay-shelves .none { border-style: dashed; opacity: 0.85; }
+.lay-how { margin: 0 0 16px; padding: 14px 18px 14px 36px; border-radius: 10px; background: var(--accent-soft); color: var(--ink); line-height: 1.8; }
+.lay-node.story .also { font: 500 12px var(--sans); fill: var(--ink-2); }
+.search-list h4 { margin: 8px 9px 3px; font: 600 12px var(--sans); color: var(--muted); }
+.search-list .lay-home { margin-left: auto; flex: none; }
+.search-list button > span:nth-child(2) { min-width: 0; }
+body.lookup .brand .tag, body.lookup .nav { display: none; }
 /* ---------- smaller windows: panels slide over the canvas ---------- */
 @media (max-width: 1199px) {
   main, main.no-left, main.no-right, main.no-left.no-right { grid-template-columns: minmax(0, 1fr); }
@@ -840,7 +968,7 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
       <div class="lay-key-row">
         <span data-has=".lay-line:not(.join):not(.next):not(.risk)"><svg><path class="lay-line" d="M0 4H26" /></svg> lấy dữ liệu</span>
         <span data-has=".lay-line.join"><svg><path class="lay-line join" d="M0 4H26" /></svg> ghép thêm (join)</span>
-        <span data-has=".lay-line.next" class="for-oracle"><svg><path class="lay-line next" d="M0 4H26" /></svg> chạy tiếp theo</span>
+        <span data-has=".lay-line.next" class="for-oracle"><svg><path class="lay-line next" d="M0 4H26" /></svg> <em id="lay-next-word">chạy tiếp</em></span>
         <span data-has=".lay-line.risk"><svg><path class="lay-line risk" d="M0 4H26" /></svg> join có thể nhân dòng</span>
       </div>
       <svg width="0" height="0" aria-hidden="true"><defs><marker id="lay-arrow" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="context-stroke" /></marker></defs></svg>
@@ -1656,9 +1784,11 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
   function render(relayout) {
     main.classList.toggle("in-layers", layered());
     document.body.classList.toggle("in-layers", layered());
-    el("search").placeholder = layered() ? (flow.oracle ? "Tìm bảng, cột, view, procedure…" : "Tìm cột, bước, file, bảng nguồn…") : "Tìm bảng, procedure…";
+    el("search").placeholder = layered() ? (flow.oracle ? data.lookup ? "Tìm tên bảng, proc hoặc cột…" : "Tìm bảng, cột, view, procedure…" : "Tìm cột, bước, file, bảng nguồn…") : "Tìm bảng, procedure…";
     document.body.classList.toggle("oracle", !!flow.oracle);
-    el("modes").hidden = !flow.models.size;
+    document.body.classList.toggle("lookup", !!data.lookup);
+    el("lay-next-word").textContent = data.lookup ? "gọi chương trình khác chạy" : "chạy tiếp";
+    el("modes").hidden = !flow.models.size || !!data.lookup;
     el("modes").querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.mode === state.mode));
     if (layered()) return drawLayers();
     el("empty-canvas").style.display = state.drawn.length ? "none" : "flex";
@@ -1884,9 +2014,9 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
       });
     });
     flow.callers = new Map();
-    flow.several = new Set([...flow.models.values()].map((m) => m.database)).size > 1;
+    flow.several = new Set([...flow.models.values()].map((m) => m.database || "")).size > 1;
     flow.steps.forEach((step) => { if (step.calls) flow.callers.set(step.calls, unique([...(flow.callers.get(step.calls) || []), step.id])); });
-    flow.oracle = [...flow.models.values()].some((m) => m.kind);
+    flow.oracle = !!data.lookup || [...flow.models.values()].some((m) => m.kind);
     flow.models.forEach((model) => {
       model.outside = unique(model.steps.flatMap((s) => inputsOf(s).filter((i) => !flow.steps.has(i.node) || fileOf(i.node) !== model.id).map((i) => fileOf(i.node))));
       model.outside.forEach((id) => flow.readers.set(id, [...(flow.readers.get(id) || []), model.id]));
@@ -1898,10 +2028,15 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
       flow.order.push(id);
     };
     [...flow.models.keys()].forEach(visit);
-    state.mode = flow.models.size ? "layers" : "tables";
+    state.mode = flow.models.size || data.lookup ? "layers" : "tables";
     setPanels(!overlay(), !overlay());
     if (booted) history.replaceState(null, "", location.pathname + location.search);
-    else readAddress();
+    else {
+      if (data.lookup && data.lookup.start && !location.hash) { const [kind, ...id] = data.lookup.open.split("/"); if (id.length) history.replaceState(null, "", location.pathname + location.search + "#" + kind + "/" + encodeURIComponent(id.join("/"))); }
+      readAddress();
+      // A part that has no page of its own: show the one it belongs to.
+      if (data.lookup && data.lookup.start && location.hash && flow.view.kind === "home") { const [kind, ...id] = data.lookup.open.split("/"); if (id.length) { history.replaceState(null, "", location.pathname + location.search + "#" + kind + "/" + encodeURIComponent(id.join("/"))); readAddress(); } }
+    }
   }
 
   const overlay = () => window.innerWidth < 1200;
@@ -1918,29 +2053,35 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
 
   /* ---------- where the reader is: kept in the address, so Back works ---------- */
 
-  function readAddress() {
+  function readAddress(before) {
     const [kind, id, column] = location.hash.slice(1).split("/").map((part) => { try { return decodeURIComponent(part); } catch { return ""; } });
-    const known = kind === "file" ? flow.models.has(id) : kind === "step" ? flow.steps.has(id) : kind === "source" ? flow.readers.has(id) : kind === "chapter" ? isChapter(id) && !!guideOf(id) && !!guideOf(id).chapters[chapterNo(id)] : kind === "column" && flow.steps.has(id) && column;
+    const known = kind === "file" ? flow.models.has(id) : kind === "step" ? flow.steps.has(id) : kind === "source" ? flow.readers.has(id) || !!data.lookup && flow.models.has(id) : kind === "chapter" ? isChapter(id) && !!guideOf(id) && !!guideOf(id).chapters[chapterNo(id)] : kind === "column" && flow.steps.has(id) && column;
     flow.view = known ? { kind, id, column } : { kind: "home" };
     if (kind === "file") flow.file = known ? id : flow.file;
+    if (data.lookup && (flow.view.kind === "home" || kind === "source" && known && flow.models.has(id))) flow.file = null;
     if ((kind === "step" || kind === "chapter") && known) flow.file = fileOf(id);
     if (kind === "column" && known) { flow.trace = follow(id, column); flow.file = fileOf(id); }
     // The traced path stays lit while its files are opened, until the reader goes home or elsewhere.
     if (flow.view.kind === "home" || (flow.view.kind === "file" || flow.oracle && flow.view.kind !== "column") && flow.trace && ![...flow.trace.reached.keys()].some((x) => fileOf(x) === id)) flow.trace = null;
+    const saved = before === undefined && history.state && history.state.goal;
+    flow.goal = saved && (flow.models.has(saved) || flow.readers.has(saved)) ? saved : goalNow(before || "");
+    flow.held = false;
   }
   function open(kind, id, column) {
+    const before = flow.goal;
     const next = kind === "home" ? "" : "#" + [kind, id, column].filter(Boolean).map(encodeURIComponent).join("/");
     canvasOpen(false);
     flow.mark = null;
-    if (location.hash === next) { readAddress(); return drawLayers(true); }
+    if (location.hash === next) { readAddress(before); return drawLayers(true); }
     const depth = (history.state && history.state.depth) || 0;
-    history.replaceState({ depth, top: el("lay-read").scrollTop }, "");
+    history.replaceState({ depth, top: el("lay-read").scrollTop, goal: before }, "");
     history.pushState({ depth: depth + 1, top: 0 }, "", next || location.pathname + location.search);
-    readAddress();
+    readAddress(before);
+    history.replaceState({ ...history.state, goal: flow.goal }, "");
     drawLayers(true);
   }
   window.addEventListener("popstate", () => {
-    if (!flow.models.size) return;
+    if (!flow.models.size && !data.lookup) return;
     state.mode = "layers";
     flow.mark = null;
     readAddress();
@@ -2100,6 +2241,8 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
     erase: ["Xoá", "M2.500 4.500h11M6 4.500V2.500h4v2M4 4.500l.7 9h6.600l.7-9"],
     loop: ["Danh sách để lặp", "M13 8a5 5 0 1 1-1.500-3.500M13 2v3h-3"],
     call: ["Gọi chương trình khác", "M3 8h9M8.500 4.500L12 8l-3.500 3.500"],
+    python: ["JupyterLab", "M4 2h9v12H4ZM2.500 5H5.500M2.500 8H5.500M2.500 11H5.500M8 6l2 2-2 2"],
+    dbt: ["File dbt", "M4 1.500h5l3.500 3.500v9.500H4ZM9 1.500V5h3.500M6 8.500h4.500M6 11h4.500"],
     ask: ["Không đọc trước được", "M5.500 6a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .8-1 1.700M8 12.500v.6"],
   };
   /* Inputs that are neither read as rows nor joined. */
@@ -2107,17 +2250,21 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
   const isJoin = (i) => i.join !== "FROM" && !SIDE[i.join];
   /* ---------- Oracle views, procedures and tables in plain words ---------- */
 
-  const KINDS = { VIEW: "view", "MATERIALIZED VIEW": "materialized view", PROCEDURE: "procedure", FUNCTION: "function", TRIGGER: "trigger", TABLE: "bảng" };
+  const KINDS = { VIEW: "view", "MATERIALIZED VIEW": "materialized view", PROCEDURE: "procedure", FUNCTION: "function", TRIGGER: "trigger", TABLE: "bảng", SCRIPT: "file Python", NOTEBOOK: "notebook", SQL: "file SQL" };
   const kindOf = (model) => KINDS[model.kind] || "file";
-  const kindRole = (model) => (!model.kind ? "file" : model.kind === "TABLE" ? "table" : /VIEW/.test(model.kind) ? "view" : "program");
-  const runs = (model) => ["PROCEDURE", "FUNCTION", "TRIGGER"].includes(model.kind);
+  const kindRole = (model) => (!model.kind ? (data.lookup && !(flow.readers.get(model.id) || []).some((id) => !flow.models.get(id).kind || flow.models.get(id).steps.some((s) => s.target)) ? "result" : "file") : model.kind === "TABLE" ? "table" : /VIEW/.test(model.kind) ? "view" : outsider(model) ? "python" : "program");
+  const outsider = (model) => ["SCRIPT", "NOTEBOOK", "SQL"].includes(model.kind);
+  const runs = (model) => ["PROCEDURE", "FUNCTION", "TRIGGER"].includes(model.kind) || outsider(model);
+  /* Which of the four places a table or program lives in. Only said when they are looked up together. */
+  const homeOf = (id) => { const m = flow.models.get(id); return m && !m.kind ? "GitLab dbt" : m && m.kind === "SQL" ? "File SQL" : m && outsider(m) ? "JupyterLab" : /^(DBT|HADOOP)\./.test(id) ? "Hadoop" : /^FILE\./.test(id) ? "tạm trong file" : "Oracle"; };
+  const about = (id) => (data.lookup && data.lookup.about[id]) || { comment: "", notes: [] };
   const place = (model) => ", " + [model.database, model.owner].filter(Boolean).join(" / ");
   /* What a statement does: its look, and its name in words. */
   const VERB = {
     insert: ["write", "Thêm dòng vào"], merge: ["write", "Cập nhật hoặc thêm vào"], update: ["write", "Sửa"], fill: ["write", "Sửa dòng sắp ghi vào"],
     delete: ["erase", "Xoá dòng trong"], truncate: ["erase", "Xoá sạch"], read: ["calc", "Lấy"], loop: ["loop", "Lấy danh sách"], cursor: ["loop", "Lấy danh sách"],
     calc: ["calc", "Tính"], call: ["call", "Gọi"], dynamic: ["ask", "Lệnh ghép lúc chạy"], return: ["result", "Trả kết quả"], open: ["result", "Trả danh sách"],
-    select: ["copy", "Lấy dữ liệu chung"], pivot: ["group", "Xoay dòng thành cột"], unpivot: ["group", "Xoay cột thành dòng"],
+    select: ["copy", "Lấy dữ liệu chung"], query: ["calc", "Lấy dữ liệu vào"], save: ["write", "Ghi vào"], pivot: ["group", "Xoay dòng thành cột"], unpivot: ["group", "Xoay cột thành dòng"],
   };
   const WHERE_TITLE = { update: "Chỉ sửa dòng có", delete: "Xoá các dòng có" };
   const CLAUSE = { "START WITH": "Bắt đầu từ dòng có", "CONNECT BY": "Đi tiếp xuống dòng con có", "ORDER BY": "Sắp xếp theo", FETCH: "Chỉ lấy", OFFSET: "Bỏ qua", HAVING: "Chỉ giữ nhóm có", "FOR UPDATE": "Khoá các dòng này lại", PIVOT: "Xoay theo", UNPIVOT: "Xoay theo", "CHỈ ĐỌC": "Chỉ đọc một phần bảng" };
@@ -2147,6 +2294,8 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
     if (!model.kind) return step.name;
     if (model.kind === "TABLE") return model.name;
     if (["insert", "merge", "update", "delete", "truncate"].includes(step.verb)) return step.to + " sau bước " + numberOf(step);
+    if (step.verb === "query") return step.to;
+    if (step.verb === "save") return step.to + " sau bước " + numberOf(step);
     if (["read", "calc"].includes(step.verb)) return variablesOf(step) || heading(step);
     return ["loop", "cursor", "open"].includes(step.verb) ? step.name : heading(step);
   }
@@ -2159,8 +2308,66 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
   const inError = (step) => (step.within || []).some(([kind]) => kind === "error");
   const alarming = (step) => risky(step).length > 0 || step.arms.some((a) => a.repeat) || !!(step.merge && step.merge.twice);
   const codeBox = (step) => worded(step.id, (runs(modelOf(step.id)) ? numberOf(step) + ". " : "") + heading(step), cut((step.within || []).slice(-1).map(around1).join(""), 34), { risk: alarming(step) });
+  /* What a program does to a table, in the words people use: "xoá sạch rồi nạp lại". */
+  function wayOf(model, target) {
+    const verbs = new Set(model.steps.filter((s) => s.target === target).map((s) => s.verb)), adds = ["insert", "merge", "save", "fill"].some((v) => verbs.has(v));
+    return verbs.has("truncate") && adds ? "xoá sạch rồi nạp lại" : verbs.has("delete") && adds ? "xoá phần cũ rồi nạp lại" : verbs.has("merge") ? "cập nhật hoặc thêm vào" : adds ? "ghi vào" : verbs.has("update") ? "sửa" : verbs.has("truncate") ? "xoá sạch" : "xoá dòng trong";
+  }
+  const targetsOf = (model) => unique(model.steps.filter((s) => s.target).map((s) => s.target));
+  /* The line on a card. The first text that fits is used. */
+  function doesOf(model) {
+    if (model.kind === "TABLE" || model.guide) return [];
+    const from = model.outside.filter((id) => !(flow.models.has(id) && runs(flow.models.get(id))) && !targetsOf(model).includes(id)), way = targetsOf(model).map((t) => wayOf(model, t).replace(/ (vào|trong)$/, "").replace(/^sửa$/, "sửa lại dòng đã có"))[0];
+    const parts = [model.steps.some((s) => joinsOf(s).length) && from.length > 1 && "ghép " + from.length + " bảng", model.steps.some(groupsRows) && "gom nhóm"].filter(Boolean), all = [...parts, ...(way && way !== "ghi" ? [way] : [])];
+    return unique([all.join(", "), all.slice(-2).join(", "), all.slice(-1).join("")]).filter(Boolean);
+  }
+  /* The way to one table: the programs before it in the order of the data, who starts them, and what is not known. */
+  function wayTo(id, any) {
+    const goal = flow.models.get(id);
+    if (!data.lookup || !goal || !any && goal.kind && goal.kind !== "TABLE") return null;
+    const seen = new Set([id]), queue = [id], lost = [];
+    while (queue.length) (flow.models.get(queue.shift()).outside).forEach((x) => {
+      if (seen.has(x)) return;
+      seen.add(x);
+      if (flow.models.has(x)) queue.push(x); else if (!/^FILE\./.test(x)) lost.push(x);
+    });
+    const repairs = (x) => { const on = flow.models.get(x).steps.filter((s) => s.target); return on.length > 0 && on.every((s) => s.verb === "update"); }; // a repair of single rows is told after the programs that fill the table
+    const found = flow.order.filter((x) => seen.has(x) && flow.models.get(x).kind !== "TABLE"), all = [...found.filter((x) => !repairs(x)), ...found.filter(repairs)], list = all.slice(-7), starters = [], look = [...all];
+    while (look.length) unique((flow.callers.get(look.shift()) || []).map(fileOf)).forEach((x) => { if (!all.includes(x) && !starters.includes(x)) { starters.push(x); look.push(x); } });
+    return { list, all, repairs: all.filter(repairs), no: new Map(list.map((x, i) => [x, i + 1])), earlier: all.length - list.length, starters: starters.reverse(), lost, readers: (flow.readers.get(id) || []).filter((x) => x !== id && !all.includes(x)) };
+  }
+  function inOneSentence(id) {
+    const way = wayTo(id);
+    if (!way || !way.list.length) return "";
+    const home = homeOf(id) === "GitLab dbt" ? "Hadoop" : homeOf(id), and = (list) => (list.length > 1 ? list.slice(0, -1).join(", ") + " và " + list[list.length - 1] : list[0]);
+    const roots = ["Hadoop", "Oracle"].map((name) => [way.lost.filter((x) => homeOf(x) === name).map(short), name]).filter(([list]) => list.length).map(([list, name]) => list.length + " bảng " + name + (list.length < 4 ? " (" + list.join(", ") + ")" : ""));
+    const via = unique(way.list.map(laneOf)), count = way.list.length + way.earlier, timed = [...way.starters, ...way.list].map((x) => flow.models.get(x).when).find(Boolean);
+    return [roots.length ? "Dữ liệu bắt đầu từ " + and(roots) + ", đi qua " : "Dữ liệu đi qua ", h("b", {}, count + " chương trình"), " ở " + and(via) + ", rồi thành bảng này trong " + home + ".", way.readers.length ? [" Hiện có ", h("b", {}, way.readers.length + " nơi"), " đang dùng."] : "", timed ? " Chạy " + timed + "." : " ", timed && !way.lost.length ? "" : link("Có điều tool chưa biết, xem bên dưới.", () => { const at = [...document.querySelectorAll("#lay-page h3")].find((x) => x.textContent.startsWith("Chưa biết")); if (at) at.scrollIntoView({ block: "center", behavior: "smooth" }); })].flat();
+  }
+  const goalIsTable = (id) => flow.models.get(id).kind === "TABLE";
+  function quickRead(id) {
+    const way = wayTo(id);
+    if (!way || !way.list.length) return "";
+    const say = (list, most) => list.slice(0, most).map((x, i, all) => [h("span", { class: "one" }, link(short(x), () => openNode(x)), i < all.length - 1 ? "," : ""), " "]).flat().slice(0, -1).concat(list.length > most ? " và " + (list.length - most) + " bảng nữa" : "");
+    const row = (mark, role, ...body) => h("li", {}, h("span", { class: "dot " + (role ? "role-" + role : "plain") }, mark), h("span", {}, ...body));
+    const line = (x) => {
+      const m = flow.models.get(x), from = m.outside.filter((o) => !targetsOf(m).includes(o) && !/^FILE\./.test(o)), to = targetsOf(m);
+      if (m.guide) return row(String(way.no.get(x)), roleFor(x), h("b", {}, m.guide.title), h("span", { class: "from" }, ". ", link(m.name, () => openNode(x)), " (" + homeOf(x) + ")"), h("br"), "Đọc ", say(from, 3), ".");
+      const mixed = (doesOf(m)[0] || "").split(", ").filter((w) => /^(ghép|gom)/.test(w)).map((w) => w.replace(/^ghép .*/, "ghép lại")).join(", ");
+      return row(String(way.no.get(x)), roleFor(x), h("b", {}, link(m.name, () => openNode(x))), h("span", { class: "from" }, " (" + homeOf(x) + ") "), m.says ? [h("span", { class: "says" }, m.says + "."), h("br"), "Cụ thể: "] : "", from.length ? ["đọc ", say(from, 3)] : "", mixed ? ", " + mixed : "", from.length && to.length ? ", " : "",
+        to.length ? to.slice(0, 3).map((t, i) => [i ? "; " : "", wayOf(m, t) + " ", link(short(t), () => openNode(t))]).flat() : "", ".", m.when ? h("span", { class: "from" }, " Chạy " + m.when + ".") : "");
+    };
+    const timed = [...way.list, ...way.starters].some((x) => flow.models.get(x).when);
+    const unknown = [way.lost.length ? ["Không thấy code nào ghi vào ", say(way.lost, 6), ", nên chưa biết chúng được nạp từ đâu."] : "", timed ? "" : ["Không thấy lịch chạy của các bước trên."]].filter(Boolean);
+    const alone = !goalIsTable(id) && way.list.length < 2;
+    return [alone ? "" : block("Đọc nhanh", "số ở đây trùng với số trên sơ đồ", h("ol", { class: "lay-quick" },
+      way.earlier ? row("…", "", "Trước đó còn " + way.earlier + " chương trình nữa, xem trên sơ đồ.") : "", ...way.list.map(line),
+      ...way.starters.map((x) => { const m = flow.models.get(x), calls = unique(m.steps.map((s) => s.calls).filter((c) => flow.models.has(c))); return row("▸", "", h("b", {}, link(m.name, () => openNode(x))), h("span", { class: "from" }, " (" + homeOf(x) + ") "), calls.length > 1 ? "gọi lần lượt " : "gọi ", say(calls, 5), ".", m.when ? " Chạy " + m.when + "." : ""); }),
+      way.readers.length ? row("→", "", "Sau đó ", say(way.readers, 5), " đọc bảng này.") : "")),
+    unknown.length ? block("Chưa biết", "", h("ul", { class: "lay-quick" }, unknown.map((text) => row("?", "", ...text)))) : ""];
+  }
   function codeFile(model, open) {
-    const count = model.steps.length + " bước", late = model.steps.filter(inError).length, sub = model.kind === "TABLE" ? "bảng" : open ? count + (late && late < model.steps.length ? ", " + late + " bước chỉ chạy khi lỗi" : "") : (model.package ? lower(model.package) : kindOf(model)) + ", " + count;
+    const count = model.steps.length + " bước", late = model.steps.filter(inError).length, sub = model.kind === "TABLE" ? "bảng" : open ? count + (late && late < model.steps.length ? ", " + late + " bước chỉ chạy khi lỗi" : "") : (data.lookup && !banded() ? homeOf(model.id) : banded() ? kindOf(model) : model.package ? lower(model.package) : kindOf(model)) + ", " + count;
     if (!open) return folded(mapNode(model.id, { h: 50, sub, folds: model.kind !== "TABLE", risk: model.steps.some(alarming) }));
     return { ...worded(model.id, model.name, sub, { folds: model.kind !== "TABLE", risk: !open && model.steps.some(alarming) }), words: false };
   }
@@ -2203,26 +2410,39 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
     return [h("ol", { class: "lay-steps" }, fine.map(item)), failed.length ? [h("h2", { class: "lay-part" }, "Chỉ chạy khi có lỗi"), h("ol", { class: "lay-steps" }, failed.map(item))] : ""];
   }
   const pills = (label, ids) => (ids.length ? h("p", { class: "lay-links" }, h("span", {}, label), ids.slice(0, 12).map((id) => pill(id)), ids.length > 12 ? "+" + (ids.length - 12) : "") : "");
-  const where = (model) => [kindOf(model)[0].toUpperCase() + kindOf(model).slice(1) + (model.package ? " trong package " + lower(model.package) : ""), "schema " + model.owner, model.database && "database " + model.database].filter(Boolean).join(", ");
+  const where = (model) => (outsider(model) ? homeOf(model.id) + ", " + model.path : [kindOf(model)[0].toUpperCase() + kindOf(model).slice(1) + (model.package ? " trong package " + lower(model.package) : ""), "schema " + model.owner, model.database && "database " + model.database].filter(Boolean).join(", "));
   function codePage(model) {
     const writes = unique(model.steps.filter((s) => s.target).map((s) => s.target)), readers = (flow.readers.get(model.id) || []), result = resultOf(model), tab = flow.fileTab, view = /VIEW/.test(model.kind);
     const reads = model.outside.filter((id) => !writes.includes(id)), calls = unique(model.steps.map((s) => s.calls).filter((id) => flow.models.has(id))), callers = unique((flow.callers.get(model.id) || []).map(fileOf));
-    return [h("div", { class: "lay-head" }, h("span", { class: "count" }, where(model)), h("h1", {}, model.name),
+    return [h("div", { class: "lay-head" }, h("span", { class: "count" }, where(model)), h("h1", {}, model.name), model.says ? h("p", { class: "lay-story", title: "Lời người viết để lại trong code" }, model.says + ".") : "",
       model.when ? h("p", {}, "Tự chạy: ", inline(model.when)) : "", model.params ? h("p", {}, "Nhận vào: ", model.params.map((p, i) => [i ? ", " : "", h("code", {}, p.replace(/\s+/g, " "))]).flat()) : "",
       pills("Đọc từ", reads.filter((id) => !flow.models.has(id) || !runs(modelOf(id)))), pills("Dùng hàm", reads.filter((id) => flow.models.has(id) && runs(modelOf(id)))), pills("Ghi vào", writes), pills("Gọi tới", calls), pills("Được gọi ở", callers), view || model.kind === "FUNCTION" ? pills("Dùng ở", readers.filter((id) => !callers.includes(id))) : "",
       view ? tabs(tab, [["steps", model.steps.length + " bước"], ["columns", result.columns.length + " cột kết quả"]], (key) => { flow.fileTab = key; drawLayers(true); }) : h("p", { class: "lay-hint" }, model.steps.length + " bước, theo thứ tự chạy.")),
+    ...(model.notes || []).map((text) => h("p", { class: "lay-warn" }, text)),
     model.gaps ? h("p", { class: "lay-warn" }, h("b", {}, "Chưa đọc hết. "), "Code có nhắc tới " + names(model.gaps, 6) + " nhưng chưa xếp được vào bước nào. Hãy xem trực tiếp ở cột SQL.") : "",
     model.unread ? h("p", { class: "lay-warn" }, h("b", {}, "Có lệnh chưa đọc được. "), "Lệnh bắt đầu ở dòng " + names(model.unread.map((n) => String(n + (model.offset || 0))), 8) + " không nằm trong các bước dưới đây. Hãy xem trực tiếp ở cột SQL.") : "",
     ...(view && tab === "columns" ? [h("p", { class: "lay-hint" }, "Bấm một cột để xem nó đi từ bảng nào và được tính ở đâu."), ...columnList(result.id, result.columns)] : codeSteps(model))];
   }
   /* A table that procedures fill: who writes it, who reads it, and its columns. */
+  const told = (id) => (about(id).notes.length ? [block("Ghi chú của bạn có nhắc tới bảng này", "", about(id).notes.map((n) => h("details", { class: "lay-note-file" }, h("summary", {}, n.title), h("p", {}, n.text))))] : []);
+  const forAI = (id) => h("button", { class: "lay-turn ai", title: "Luồng, công thức và ghi chú nghiệp vụ, dán vào Copilot thay cho cả file code", onclick: async () => {
+    const res = await fetch("/api/explain?" + new URLSearchParams({ id })), got = await res.json();
+    if (res.ok) copy(got.text, "Đã chép. Dán vào Copilot là hỏi tiếp được."); else toast(got.error, true);
+  } }, "Chép tóm tắt cho AI");
+  /* The long part of a table page, folded in the summary. */
+  function tableMore(model) {
+    const two = tablePage(model)[0].lastElementChild;
+    return [...two.children];
+  }
   function tablePage(model) {
     const step = model.steps[0], table = tables.get(model.id), readers = (flow.readers.get(model.id) || []), last = inputsOf(step).map((i) => flow.steps.get(i.node));
-    const writers = [...flow.steps.values()].filter((s) => s.target === model.id), feeds = writers.some((s) => ["insert", "merge", "fill"].includes(s.verb));
-    return [h("div", { class: "lay-head" }, h("span", { class: "count" }, where(model)), h("h1", {}, model.name), h("p", {}, feeds ? "Dữ liệu trong bảng này do các bước dưới đây tạo ra." : "Code trong thư mục chỉ sửa hoặc xoá dòng của bảng này. Dữ liệu ban đầu được nạp từ chỗ khác.")),
-      block("Ai ghi vào bảng này", "bấm để xem bước đó", h("ol", { class: "lay-steps" }, writers.slice(0, 40).map((s) => h("li", { class: "role-" + roleFor(s.id) }, h("button", { class: "lay-step", onclick: () => openNode(s.id) }, h("span", { class: "body" }, contextLine(s), h("span", { class: "top" }, h("b", { class: "say" }, VERB[s.verb][1].replace(/ (vào|trong)$/, "")), h("code", {}, kindOf(modelOf(s.id)) + " " + fullName(modelOf(s.id)) + ", bước " + numberOf(s))), codeFacts(s)), h("span", { class: "go" }, "\u203a")))))),
-      readers.length ? block("Được đọc ở", "", h("div", { class: "lay-row" }, readers.map((id) => pill(id)))) : "",
-      table ? block(table.columns.length + " cột", "bấm một cột để xem giá trị được tính ra sao", ...columnList(step.id, step.columns)) : "", last.length ? "" : ""];
+    const writers = [...flow.steps.values()].filter((s) => s.target === model.id), feeds = writers.some((s) => ["insert", "merge", "fill", "save"].includes(s.verb));
+    const writes = block("Ai ghi vào bảng này", data.lookup ? "chi tiết cho người đọc code, bấm để xem" : "bấm để xem bước đó", h("ol", { class: "lay-steps" }, writers.slice(0, 40).map((s) => h("li", { class: "role-" + roleFor(s.id) }, h("button", { class: "lay-step", onclick: () => openNode(s.id) }, h("span", { class: "body" }, contextLine(s), h("span", { class: "top" }, h("b", { class: "say" }, VERB[s.verb][1].replace(/ (vào|trong)$/, "")), h("code", {}, kindOf(modelOf(s.id)) + " " + fullName(modelOf(s.id)) + ", bước " + numberOf(s))), codeFacts(s)), h("span", { class: "go" }, "\u203a"))))));
+    const used = readers.length ? block("Được đọc ở", "", h("div", { class: "lay-row" }, readers.map((id) => pill(id)))) : "";
+    const cols = table ? block(table.columns.length + " cột", data.lookup ? "bấm một cột để xem cách tính từng bước" : "bấm một cột để xem giá trị được tính ra sao", ...columnList(step.id, step.columns)) : "";
+    const top = [h("div", { class: "lay-head" }, h("span", { class: "count" }, (data.lookup ? "Bảng " + homeOf(model.id) + ", schema " + model.owner : where(model))), h("h1", {}, model.name), about(model.id).comment && h("p", {}, about(model.id).comment + "."), h("p", data.lookup && feeds ? { class: "lay-story" } : {}, feeds ? inOneSentence(model.id) || "Dữ liệu trong bảng này do các bước dưới đây tạo ra." : "Code trong thư mục chỉ sửa hoặc xoá dòng của bảng này. Dữ liệu ban đầu được nạp từ chỗ khác.")), ...[quickRead(model.id)].flat()], rest = [
+      ...(data.lookup ? [cols, writes, used] : [writes, used, cols]), ...told(model.id)];
+    return data.lookup ? [h("div", { class: "lay-two" }, h("div", {}, ...top.flat(3).filter(Boolean)), h("div", {}, ...rest.flat(3).filter(Boolean)))] : [...top, ...rest];
   }
   function codeStepPage(step) {
     const model = modelOf(step.id), at = model.steps.indexOf(step), arm = step.arms[0], own = step.columns.filter((c) => c.name !== "*"), made = own.filter((c) => c.how === "calc"), kept = own.filter((c) => c.how !== "calc");
@@ -2245,16 +2465,25 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
     step.target ? block("Bảng này", "", h("div", { class: "lay-row" }, pill(step.target))) : "", next.length ? block("Dùng tiếp ở", "", h("div", { class: "lay-row" }, next.map((id) => stepPill(id)))) : ""];
   }
   /* The first page: what there is, by kind. The picture on the left shows how it hangs together. */
+  function lookupHome() {
+    const { counts, top, folders, skipped } = data.lookup, count = (key, word) => (counts[key] ? Number(counts[key]).toLocaleString("vi-VN") + " " + word : "");
+    return [h("div", { class: "lay-head told" }, h("h1", {}, "Số này ở đâu ra?"), h("p", {}, "Gõ tên bảng hoặc procedure vào ô tìm phía trên. Sơ đồ sẽ hiện dữ liệu đi từ đâu tới, chương trình nào ghi, ai đang dùng.")),
+      top.length ? block("Bảng được dùng nhiều nhất", "", h("div", { class: "lay-items" }, top.map((t) => h("button", { class: "lay-item role-table", onclick: () => jump(t.id) }, svgIcon("table"), h("span", { class: "body" }, h("b", {}, lower(t.name)), (t.comment || t.path.includes(".")) && h("small", {}, t.comment || t.path), h("small", {}, t.writers + " nơi ghi, " + t.readers + " nơi dùng")))))) : "",
+      block("Đã đọc trên máy này", "", h("p", { class: "say" }, [count("oracle", "chương trình Oracle"), count("dbt", "file dbt"), count("python", "file JupyterLab"), count("oracle tables", "bảng Oracle"), count("hadoop tables", "bảng Hadoop")].filter(Boolean).join(", ") + "."), h("p", { class: "lay-hint" }, "Thư mục: " + folders.join(", ") + ". Không kết nối database, không gửi gì ra ngoài."),
+        skipped.length ? h("details", { class: "lay-warn" }, h("summary", {}, skipped.length + " file không đọc được"), h("ul", {}, skipped.map((x) => h("li", {}, x)))) : "")];
+  }
+  function jump(id, at) { toast("Đang đọc code quanh " + (at || id).split(/[:/.]/).pop().toLowerCase() + "…"); const to = "/?" + new URLSearchParams({ t: id }) + (at ? "#file/" + encodeURIComponent(at) : ""), same = to.split("#")[0] === location.pathname + location.search; if (same && at && flow.models.has(at)) return open("file", at); location.href = to; if (same) location.reload(); }
   function oracleHome() {
-    const all = [...flow.models.values()], several = new Set(all.map((m) => m.database)).size > 1, many = flow.order.length > MANY_FILES, card = (m) => {
+    const all = [...flow.models.values()], several = new Set(all.map((m) => m.database || "")).size > 1, many = flow.order.length > MANY_FILES, card = (m) => {
       const writes = unique(m.steps.filter((s) => s.target).map((s) => s.target)), alarm = m.steps.filter(alarming).length, facts1 = m.kind === "TABLE" ? "Ghi bởi " + names(m.outside.map(short), 3) : writes.length ? "Ghi vào " + names(writes.map(short), 3) : m.outside.length ? "Đọc " + names(m.outside.map(short), 3) : m.steps.some((s) => s.calls) ? "Gọi " + names(unique(m.steps.filter((s) => s.calls).map((s) => nodeName(s.calls))), 3) : "";
       return h("button", { class: "lay-item role-" + kindRole(m), "data-name": (several ? m.database + "." + m.owner + "." : "") + m.name, onclick: () => open("file", m.id) }, svgIcon(kindRole(m)), h("span", { class: "body" }, h("b", {}, m.name), several && h("small", {}, m.database + " / " + m.owner), h("small", {}, facts1), alarm > 0 && h("small", { class: "amber" }, alarm + " chỗ có thể sai số")), h("small", { class: "n" }, m.kind === "TABLE" ? "" : m.steps.length + " bước"));
     };
+    if (data.lookup && !flow.models.size) return lookupHome();
     const groups = [["Bảng do code ghi", (m) => m.kind === "TABLE"], ["View", (m) => /VIEW/.test(m.kind || "")]];
     unique(all.filter((m) => m.package).map((m) => m.package)).sort().forEach((p) => groups.push(["Package " + lower(p), (m) => m.package === p]));
-    groups.push(["Procedure", (m) => m.kind === "PROCEDURE" && !m.package], ["Function", (m) => m.kind === "FUNCTION" && !m.package], ["Trigger", (m) => m.kind === "TRIGGER"], ["File dbt", (m) => !m.kind]);
+    groups.push(["Procedure", (m) => m.kind === "PROCEDURE" && !m.package], ["Function", (m) => m.kind === "FUNCTION" && !m.package], ["Trigger", (m) => m.kind === "TRIGGER"], ["JupyterLab", (m) => ["SCRIPT", "NOTEBOOK"].includes(m.kind)], ["File SQL", (m) => m.kind === "SQL"], [data.lookup ? "GitLab dbt" : "File dbt", (m) => !m.kind]);
     const shown = groups.map(([name, fits]) => [name, all.filter(fits).sort((a, b) => a.name.localeCompare(b.name))]).filter(([, list]) => list.length), alarms = all.flatMap((m) => m.steps.filter(alarming)), count = (fits) => all.filter(fits).length;
-    const total = [[count((m) => m.kind === "TABLE"), "bảng"], [count((m) => /VIEW/.test(m.kind || "")), "view"], [count((m) => runs(m)), "chương trình (procedure, function, trigger)"], [count((m) => !m.kind), "file dbt"]].filter(([n]) => n).map(([n, word]) => n + " " + word).join(", ");
+    const total = [[count((m) => m.kind === "TABLE"), "bảng"], [count((m) => /VIEW/.test(m.kind || "")), "view"], [count((m) => runs(m) && !outsider(m)), data.lookup ? "procedure" : "chương trình (procedure, function, trigger)"], [count(outsider), "file JupyterLab"], [count((m) => !m.kind), "file dbt"]].filter(([n]) => n).map(([n, word]) => n + " " + word).join(", ");
     return [h("div", { class: "lay-head told" }, h("h1", {}, "Dữ liệu chảy qua đâu"), h("p", {}, total + ". Bấm một mục để bung từng bước bên trong. Muốn biết một cột tính ra sao thì gõ tên cột vào ô tìm phía trên.")),
       alarms.length ? h("details", { class: "lay-warn", open: alarms.length < 4 }, h("summary", {}, alarms.length + " chỗ nên kiểm vì có thể ra số sai"), h("ul", {}, alarms.slice(0, 30).map((s) => h("li", {}, link(modelOf(s.id).name, () => openNode(s.id)), ": " + (s.merge && s.merge.twice ? "nguồn MERGE có thể trùng khoá" : s.arms.some((a) => a.repeat) ? cut(flat(s.arms.flatMap((a) => a.repeat || [])[0].sum), 50) + " có thể bị cộng lặp" : "chỗ ghép có thể nhân dòng"))))) : "",
       data.warnings.length ? h("details", { class: "lay-warn" }, h("summary", {}, data.warnings.length + " lưu ý khi đọc file"), h("ul", {}, data.warnings.map((w) => h("li", {}, w)))) : "",
@@ -2288,7 +2517,12 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
 
   const CARD = { min: 190, max: 240, gap: 34 };
   /* A program and the tables it fills are one card; tables from outside are a line of text on the card that reads them. */
-  function cards(nodes, edges, files, open) {
+  function wrapped(text, size, most) {
+    const lines = [""];
+    text.split(" ").forEach((word) => { const at = lines.length - 1; if (!lines[at] || (lines[at] + " " + word).length <= size) lines[at] = (lines[at] + " " + word).trim(); else lines.push(word); });
+    return lines.length > most ? [...lines.slice(0, most - 1), cut(lines[most - 1] + " " + lines[most], size)] : lines;
+  }
+  function cards(nodes, edges, files, open, drawn) {
     const closed = (id) => runs(flow.models.get(id)) && id !== open, home = new Map();
     files.filter((id) => modelOf(id).kind === "TABLE" && id !== open).forEach((id) => {
       const writers = unique(modelOf(id).outside.filter((x) => files.includes(x)));
@@ -2296,10 +2530,10 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
     });
     const list = nodes.filter((n) => !home.has(n.id)).map((n) => {
       if (n.open || !flow.models.has(n.id)) return n;
-      const m = modelOf(n.id), reads = !m.kind || m.kind === "TABLE" ? [] : m.outside.filter((id) => !flow.models.has(id)).map(short), starts = unique(m.steps.filter((s) => s.calls && files.includes(s.calls)).map((s) => s.calls));
+      const m = modelOf(n.id), reads = !m.kind && !data.lookup || m.kind === "TABLE" ? [] : m.outside.filter((id) => !flow.models.has(id) && !/^FILE\./.test(id) && !(drawn && drawn.has(id))).map((id) => (data.lookup ? short(id).replace(/^.*__/, "") : short(id))), starts = unique(m.steps.filter((s) => s.calls && files.includes(s.calls)).map((s) => s.calls));
       const facts = reads.length ? ["đọc " + names(reads, 3), "đọc " + names(reads, 2), "đọc " + names(reads, 1), "đọc " + reads.length + " bảng nguồn"] : !m.outside.length && starts.length > 1 ? ["chạy lần lượt " + starts.length + " chương trình", "chạy " + starts.length + " chương trình"] : [];
-      const fills = [...home].filter(([, writers]) => writers.includes(n.id)).map(([id]) => ({ id, name: nodeName(id), role: roleFor(id) })), top = n.h + (facts.length ? 16 : 0);
-      return { ...n, facts, fills, top, h: top + (fills.length ? fills.length * 26 + 5 : 0) };
+      const fills = [...home].filter(([, writers]) => writers.includes(n.id)).map(([id]) => ({ id, name: nodeName(id), role: roleFor(id) })), words = drawn && !slim && m.kind === "TABLE" ? about(m.id).comment : "", says = words ? wrapped(words, 25, 2) : [], does = data.lookup && !says.length ? doesOf(m) : [], plain = says.length && m.kind === "TABLE" ? 16 : 0, top = n.h - plain + (facts.length && !says.length ? 16 : 0) + (does.length ? 16 : 0) + says.length * 16;
+      return { ...n, facts: says.length ? [] : facts, does, says, text: words, ...(plain ? { sub: "" } : {}), fills, top, h: top + (fills.length ? fills.length * 26 + 5 : 0) };
     });
     const links = new Map();
     edges.forEach((e) => (home.get(e.from) || [e.from]).forEach((from) => {
@@ -2311,21 +2545,37 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
     return { nodes: list, edges: [...links.values()] };
   }
 
-  function grid(nodes, edges, room) {
-    const linked = new Set(edges.flatMap((e) => [e.from, e.to])), small = nodes.filter((n) => !n.open);
-    const wide = Math.min(small.some((n) => n.words) ? (slim ? 216 : 236) : CARD.max, Math.max(CARD.min, ...small.map((n) => n.w)));
-    // A long package name gives way, the number of steps behind it stays.
-    const fit = (text, most) => { const at = text.lastIndexOf(", "); return text.length <= most ? text : at > 0 && most - (text.length - at) > 5 ? cut(text.slice(0, at), most - (text.length - at)) + text.slice(at) : cut(text, most); };
-    small.forEach((n) => { n.w = wide; n.sub = fit(n.sub || "", Math.floor((n.w - (slim ? 64 : 70)) / 6)); n.facts = (n.facts || []).find((text) => text.length <= (wide - 40) / 6.1) || cut((n.facts || [])[0] || "", Math.floor((wide - 44) / 6)); });
-    const most = (space) => Math.max(2, Math.min(4, Math.floor((room / 0.88 - 20 + space) / (wide + space))));
+  // A long package name gives way, the number of steps behind it stays.
+  const fitText = (text, most) => { const at = text.lastIndexOf(", "); return text.length <= most ? text : at > 0 && most - (text.length - at) > 5 ? cut(text.slice(0, at), most - (text.length - at)) + text.slice(at) : cut(text, most); };
+  function fitCard(n, wide) {
+    if (n.list) return;
+    const pick = (list, first) => (list || []).find((text) => text.length <= (wide - 40) / 6.1) || cut((list || []).slice(first ? 0 : -1)[0] || "", Math.floor((wide - 44) / 6));
+    Object.assign(n, { w: wide, name: cut(n.name, Math.floor((wide - (n.folds ? 60 : 40)) / 7.6)), sub: fitText(n.sub || "", Math.floor((wide - (slim ? 64 : 70)) / 6)), facts: pick(n.facts, true), does: pick(n.does) });
+    if (n.says && n.says.length) { const had = n.says.length; n.says = wrapped(n.text, Math.floor((wide - 42) / 5.9), had); const less = (had - n.says.length) * 16; n.h -= less; if (n.top) n.top -= less; }
+  }
+  function grid(nodes, edges, room, inBands) {
+    let GUT = inBands && !slim ? 122 : 0, HEAD = inBands && slim ? 22 : 0;
+    room -= GUT;
+    const linked = new Set(edges.flatMap((e) => [e.from, e.to])), small = nodes.filter((n) => !n.open && !n.list);
+    const wide = inBands === "road" ? snug || 224 : inBands && !slim ? CARD.min - 6 : Math.min(small.some((n) => n.words) ? (slim ? 216 : 236) : CARD.max, Math.max(CARD.min, ...small.map((n) => n.w)));
+    if (inBands !== "road") small.forEach((n) => fitCard(n, wide));
+    const most = (space) => Math.max(2, Math.min(4, Math.floor((room / (inBands === "road" ? 0.76 : inBands ? 0.86 : 0.88) - (inBands ? 28 : 20) + space) / (wide + space))));
     // Standing a little closer is better than one more row.
-    const gap = most(20) > most(CARD.gap) ? 20 : CARD.gap, cols = most(gap), pitch = wide + gap, span = cols * pitch - gap, center = (c) => c * pitch + wide / 2;
-    const main = nodes.filter((n) => linked.has(n.id) || n.open), alone = nodes.filter((n) => !main.includes(n)), at = new Map(nodes.map((n) => [n.id, n]));
+    const gap = inBands === "road" ? (snug ? 14 : 26) : most(20) > most(CARD.gap) ? 20 : CARD.gap, cols = inBands === "road" ? 3 : most(gap), pitch = wide + gap, span = cols * pitch - gap, center = (c) => c * pitch + wide / 2;
+    if (inBands) nodes.forEach((n) => { if (n.list) n.w = wide; });
+    const main = nodes.filter((n) => inBands || linked.has(n.id) || n.open), alone = nodes.filter((n) => !main.includes(n)), at = new Map(nodes.map((n) => [n.id, n]));
     // The row of a box: below everything it reads. A box that reads nothing stands right above its first reader.
     const rank = new Map(), ups = (id) => edges.filter((e) => e.to === id).map((e) => e.from), downs = (id) => edges.filter((e) => e.from === id).map((e) => e.to);
     const depth = (id, path) => { if (rank.has(id)) return rank.get(id); if (path.includes(id)) return 0; const value = Math.max(-1, ...ups(id).map((x) => depth(x, [...path, id]))) + 1; rank.set(id, value); return value; };
-    main.forEach((n) => depth(n.id, []));
-    main.forEach((n) => { if (!ups(n.id).length && downs(n.id).length) rank.set(n.id, Math.min(...downs(n.id).map((x) => rank.get(x))) - 1); });
+    const bands = inBands ? bandRanks(main, ups) : null;
+    if (bands) {
+      const same = (a, b) => bands.of.get(a) === bands.of.get(b), inner = new Map(), deep = (id, path) => { if (inner.has(id)) return inner.get(id); if (path.includes(id)) return 0; const v = Math.max(-1, ...ups(id).filter((x) => same(x, id)).map((x) => deep(x, [...path, id]))) + 1; inner.set(id, v); return v; };
+      main.forEach((n) => deep(n.id, []));
+      main.forEach((n) => { const next = downs(n.id).filter((x) => same(x, n.id)); if (next.length && !ups(n.id).some((x) => same(x, n.id))) inner.set(n.id, Math.min(...next.map((x) => inner.get(x))) - 1); });
+      main.forEach((n) => rank.set(n.id, bands.of.get(n.id) * 1000 + inner.get(n.id)));
+    }
+    else main.forEach((n) => depth(n.id, []));
+    if (!bands) main.forEach((n) => { if (!ups(n.id).length && downs(n.id).length) rank.set(n.id, Math.min(...downs(n.id).map((x) => rank.get(x))) - 1); });
     const rows = [], mid = (n) => n.x + n.w / 2, mean = (list) => list.reduce((a, b) => a + b, 0) / list.length;
     unique(main.map((n) => rank.get(n.id))).sort((a, b) => a - b).forEach((r) => {
       const all = main.filter((n) => rank.get(n.id) === r), row = all.filter((n) => !n.open), pull = (n) => { const x = ups(n.id).map((id) => at.get(id)).filter((p) => p.x !== undefined).map(mid); return x.length ? mean(x) : span / 2; };
@@ -2355,6 +2605,14 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
     for (let round = 0; round < 8; round += 1) (round % 2 ? [...rows].reverse() : rows).filter((row) => !row[0].open).forEach(settle);
     // Around an open box the others stand in the middle, so that their lines run straight into it.
     if (main.some((n) => n.open)) rows.filter((row) => !row[0].open).forEach((row) => row.forEach((n, i) => { n.x = span / 2 + (i - (row.length - 1) / 2) * pitch - wide / 2; }));
+    // A road is drawn even on both sides. Three boxes in a row need the room of the names, which then stand above.
+    if (inBands === "road") {
+      // The numbers read from left to right: turn the picture round when more of them run backwards.
+      const turned = rows.reduce((sum, row) => sum + row.slice(1).reduce((s, n, i) => s + (n.no && row[i].no ? Math.sign(row[i].no - n.no) : 0), 0), 0);
+      if (turned > 0) rows.forEach((row) => row.reverse());
+      rows.forEach((row) => row.forEach((n, i) => { if (n.list && row.length === 1) n.w = Math.max(wide, 200); n.x = span / 2 + (i - (row.length - 1) / 2) * pitch - n.w / 2; }));
+      if (rows.some((row) => row.length > 2)) { GUT = 0; HEAD = 22; }
+    }
     const rowOf = new Map(rows.flatMap((row, r) => row.map((n) => [n.id, r])));
     // Each line leaves its box at a place of its own. Only a box with many readers sends them all down one trunk.
     edges.forEach((e) => { e.a = rowOf.get(e.from); e.b = rowOf.get(e.to); e.key = edges.filter((o) => o.from === e.from).length > 4 ? e.from : e.from + " > " + e.to; });
@@ -2392,9 +2650,10 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
     };
     edges.forEach((e) => { e.runs = next(e) ? [[run(e.a, e.key, e.sx, e.ex), e.sx, e.ex]] : [[run(e.a, e.key, e.sx, e.lane), e.sx, e.lane], [run(e.b - 1, e.key, e.lane, e.ex), e.lane, e.ex]]; });
     const over = (g, xs) => xs.filter((x) => x > g.a - 1 && x < g.b + 1).length, cross = (p, q) => over(p, unique(q.tops)) + over(q, unique(p.ends));
-    let y = 0;
+    let y = inBands ? HEAD + 4 : HEAD;
+    const strips = [];
     rows.forEach((row, r) => {
-      const tall = Math.max(...row.map((n) => n.h)), list = gaps[r].sort((p, q) => p.b - p.a - q.b + q.a);
+      const tall = Math.max(...row.map((n) => n.h)), band = bands && bands.of.get(row[0].id), turn = bands && r < rows.length - 1 && bands.of.get(rows[r + 1][0].id) !== band, list = gaps[r].sort((p, q) => p.b - p.a - q.b + q.a);
       row.forEach((n) => { n.y = y + (tall - n.h) / 2; });
       const total = (all) => all.reduce((sum, p, i) => sum + all.slice(i + 1).reduce((s, q) => s + cross(p, q), 0), 0);
       if (list.length < 16) for (let round = 0, now = total(list); round < 3 && now; round += 1) [...list].forEach((g) => {
@@ -2402,7 +2661,8 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
         for (let i = 0; i <= rest.length; i += 1) { const other = [...rest.slice(0, i), g, ...rest.slice(i)], cost = total(other); if (cost < now) { now = cost; list.splice(0, list.length, ...other); } }
       });
       list.forEach((g, i) => { g.track = Math.max(-1, ...list.slice(0, i).filter((o) => g.a < o.b + 10 && g.b > o.a - 10).map((o) => o.track)) + 1; g.y = y + tall + 14 + g.track * 11; });
-      y += tall + (r < rows.length - 1 ? 46 + Math.max(0, ...list.map((g) => g.track)) * 11 : 0);
+      if (bands) { const strip = strips[strips.length - 1]; if (strip && strip.band === band) strip.b = y + tall; else strips.push({ band, name: bands.bands[band], a: y, b: y + tall }); }
+      y += (turn ? 8 + HEAD : 0) + tall + (r < rows.length - 1 ? 46 + Math.max(0, ...list.map((g) => g.track)) * 11 : 0);
     });
     edges.forEach((e) => {
       const from = at.get(e.from), to = at.get(e.to);
@@ -2412,14 +2672,21 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
     });
     const labels = [];
     if (alone.length) {
-      if (main.length) { y += 34; labels.push({ x: 0, y, text: "Đứng riêng, không nối với phần trên" }); y += 12; }
+      if (main.length) { y += 34; labels.push({ x: 0, y, text: data.lookup ? "Nhánh khác" : "Đứng riêng, không nối với phần trên" }); y += 12; }
       for (let i = 0; i < alone.length; i += cols) { const row = alone.slice(i, i + cols); row.forEach((n, c) => { n.x = c * pitch; n.y = y; }); y += Math.max(...row.map((n) => n.h)) + (i + cols < alone.length ? 14 : 0); }
     }
-    const xs = [...nodes.flatMap((n) => [n.x, n.x + n.w]), ...edges.flatMap((e) => e.points.map((p) => p[0]))], shift = -Math.min(...xs);
+    const panels = [];
+    if (bands) {
+      const all = [...nodes.flatMap((n) => [n.x, n.x + n.w]), ...edges.flatMap((e) => e.points.map((p) => p[0]))], a = Math.min(...all) - GUT - 14, b = Math.max(...all) + 14;
+      strips.forEach((s) => { const role = LANE[s.name] || (s.name === "Bảng gốc" ? "source" : ["Ai dùng", "Trước đó", "Sau đó"].includes(s.name) ? "copy" : s.name === "Bảng" ? "table" : "program"); panels.push({ x: a, y: s.a - 13 - HEAD, w: b - a, h: s.b - s.a + 26 + HEAD, role, name: s.name, note: PLACE[s.name] || "", gut: GUT }); });
+      y += 13;
+    }
+    const xs = [...panels.flatMap((p) => [p.x, p.x + p.w]), ...nodes.flatMap((n) => [n.x, n.x + n.w]), ...edges.flatMap((e) => e.points.map((p) => p[0]))], shift = -Math.min(...xs);
     nodes.forEach((n) => { n.x += shift; });
+    panels.forEach((p) => { p.x += shift; });
     labels.forEach((l) => { l.x += alone[0].x; });
     edges.forEach((e) => { e.points.forEach((p) => { p[0] += shift; }); });
-    return { nodes, edges, labels, w: Math.max(...xs) + shift, h: y };
+    return { nodes, edges, labels, panels, across: Math.max(1, ...rows.map((row) => row.length)), w: Math.max(...xs) + shift, h: y };
   }
 
   /* An open box: its parts on one line from top to bottom, what each part reads on the left of it.
@@ -2494,8 +2761,12 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
       const id = model.id + "#@" + i, steps = chapterSteps(id), one = worded(id, i + 1 + ". " + c.title, c.steps.length + " bước", { risk: steps.some((s) => risky(s).length), folds: true });
       return { id, steps, box: () => (i === chapter ? opened(one, spine(steps.map(plain), false)) : one) };
     }), false));
-    if (!model.kind) return opened(box, spine(model.steps.map(plain), false));
-    return opened(box, spine(drawnSteps(model).map((s) => ({ id: s.id, steps: [s], box: (grouped) => { const inner = grouped ? (s.within || []).slice(1) : s.within || []; return worded(s.id, (runs(model) ? numberOf(s) + ". " : "") + heading(s), cut(inner.slice(-1).map(around1).join(""), 34), { risk: alarming(s) }); } })), runs(model)));
+    // In the overview a long program shows a few steps around the one that is read; the page beside lists them all.
+    const all = model.kind ? drawnSteps(model) : model.steps, now = Math.max(0, all.findIndex((s) => s.id === flow.view.id)), from = Math.max(0, Math.min(now - 1, all.length - 4)), few = mapGoal() && all.length > 6 && !flow.allSources ? all.slice(from, from + 4) : all;
+    const rest = few.length < all.length ? { id: "MORE", name: "+ " + (all.length - few.length) + " bước nữa", role: "copy", words: true, h: 32 } : null;
+    const line = (parts, order) => { const inner = spine(parts, order); if (!rest) return inner; const last = inner.nodes[inner.nodes.length - 1]; inner.nodes.push({ ...rest, x: last.x, y: inner.h + 12, w: last.w }); return { ...inner, h: inner.h + 46 }; };
+    if (!model.kind) return opened(box, line(few.map(plain), false));
+    return opened(box, line(few.map((s) => ({ id: s.id, steps: [s], box: (grouped) => { const inner = grouped ? (s.within || []).slice(1) : s.within || []; return worded(s.id, (runs(model) ? numberOf(s) + ". " : "") + heading(s), cut(inner.slice(-1).map(around1).join(""), 34), { risk: alarming(s) }); } })), runs(model)));
   }
   const joinsOf = (step) => inputsOf(step).filter(isJoin);
   const wheresOf = (step) => step.arms.flatMap((a) => a.where);
@@ -2569,7 +2840,10 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
     return day(text) || dateText(text) || text;
   }
   /* One condition as [what it is about, what it asks], or null when it is better shown as SQL. */
-  function explain(raw) {
+  // Half of a bracket is no name of a column: the rule is then shown as it is written.
+  const wholeName = (said) => (said && said[0].split("(").length === said[0].split(")").length ? said : null);
+  const explain = (raw) => wholeName(explained(raw));
+  function explained(raw) {
     const text = flat(raw);
     let odd = false;
     topLevel(text, (i) => { if (/^\s(OR|AND)\s/i.test(text.slice(i, i + 5)) && !/\sBETWEEN\s/i.test(text)) odd = true; });
@@ -2591,7 +2865,7 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
   /* A list of conditions; ">=" and "<" on the same column become one line. */
   function explainAll(list) {
     const out = [];
-    list.forEach((raw) => {
+    list.filter((raw) => !/^\s*1\s*=\s*1\s*$/.test(raw)).forEach((raw) => {
       const said = explain(raw), last = said && out.find((o) => o.said && o.said[0] === said[0] && /^[<>]/.test(o.said[2] || "") && /^[<>]/.test(said[2] || ""));
       if (last) { last.raw += "\nAND " + raw; last.said = [said[0], last.said[1].replace(/ trở lên$/, "") + (last.said[2] === ">=" && /^(trước|đến)/.test(said[1]) ? said[1].replace(/^(đến )?/, " đến ") : ", " + said[1].replace(/ trở lên$/, ""))]; } else out.push({ raw, said });
     });
@@ -2821,16 +3095,57 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
   };
   /* The one map: every file in the order it is built. The open file, and in it the open chapter, unfold in place. */
   function wholeMap(open, chapter) {
-    const tracing = flow.oracle && flow.view.kind === "column", many = tracing || flow.order.length > (open || !flow.oracle ? MANY_FILES : 40), next = open && !tracing ? flow.readers.get(open) || [] : [];
-    const files = tracing ? flow.order.filter((id) => [...flow.trace.reached.keys()].some((x) => fileOf(x) === id)).slice(-30) : !many ? flow.order : open ? unique([...flow.models.get(open).outside.filter((x) => flow.models.has(x)), open, ...next.slice(0, 6)]) : [];
+    const goal = mapGoal(), inside = goal && open && flow.models.has(open) && modelOf(open).kind !== "TABLE" ? open : "", road = goal && roadFiles(goal, inside);
+    const tracing = flow.oracle && flow.view.kind === "column", many = tracing || banded() && !!open || flow.order.length > (data.lookup && !banded() || !open && flow.oracle ? 40 : MANY_FILES), next = open && !tracing ? flow.readers.get(open) || [] : [];
+    const files = road ? road.files : tracing ? flow.order.filter((id) => [...flow.trace.reached.keys()].some((x) => fileOf(x) === id)).slice(-30) : !many ? flow.order : open ? unique([...flow.models.get(open).outside.filter((x) => flow.models.has(x)), open, ...next.slice(0, 6)]) : [];
     const nodes = files.map((id) => {
-      const m = flow.models.get(id), told = m.guide && m.guide.short, extra = { role: flow.readers.has(id) ? "file" : "result", folds: true };
+      const m = flow.models.get(id), told = m.guide && m.guide.short, extra = { role: data.lookup ? kindRole(m) : flow.readers.has(id) ? "file" : "result", folds: true };
       if (m.kind) return id === open && m.kind !== "TABLE" ? unfolded(codeFile(m, true), m, chapter) : codeFile(m);
-      const box = told ? worded(id, m.guide.short, m.name, extra) : folded(mapNode(id, { ...extra, h: 54, sub: m.steps.length + " bước, " + resultOf(m).columns.length + " cột" }));
+      const box = told ? worded(id, m.guide.short, m.name, extra) : folded(mapNode(id, { ...extra, h: 54, sub: data.lookup ? (banded() ? "" : "GitLab dbt, ") + m.steps.length + " bước" : m.steps.length + " bước, " + resultOf(m).columns.length + " cột" }));
       return id === open ? unfolded(told ? box : worded(id, m.name, m.steps.length + " bước", extra), m, chapter) : box;
     });
     const edges = new Map(), add = wire(edges);
     files.forEach((to) => flow.models.get(to).steps.forEach((step) => inputsOf(step).filter((i) => fileOf(i.node) !== to && files.includes(fileOf(i.node))).forEach((i) => add(fileOf(i.node), to, { join: "FROM", extra: [] }, [resolve(i.node), step.id]))));
+    if (!road && banded() && open && slim && !tracing && modelOf(open).kind !== "TABLE") {
+      const m = modelOf(open), starts = unique(m.steps.filter((s) => s.calls && flow.models.has(s.calls)).map((s) => s.calls)), writes = targetsOf(m).filter((x) => flow.models.has(x));
+      const before = unique([...m.outside.filter((x) => flow.models.has(x) && !writes.includes(x)), ...(flow.callers.get(open) || []).map(fileOf)]), after = unique([...writes, ...starts, ...(flow.readers.get(open) || []).map(fileOf)]).filter((x) => x !== open && !before.includes(x));
+      const list = (id, band, all) => { const shown = all.length > 5 && !flow.allSources ? all.slice(0, 4) : all, rows = shown.map((x) => ({ ...mapNode(x), name: plainName(x), role: modelOf(x).kind === "TABLE" ? "table" : LANE[laneOf(x)] || "copy" })); if (shown.length < all.length) rows.push({ id: "MORE", name: "+ " + (all.length - shown.length) + " mục nữa", role: "copy" }); return { id, list: rows, band, role: "copy", h: rows.length * 27 + 11 }; };
+      const boxes = [...(before.length ? [list("USE before", "Trước đó", before)] : []), nodes[files.indexOf(open)], ...(after.length ? [list("USE after", "Sau đó", after)] : [])];
+      return { nodes: boxes, edges: [...(before.length ? [{ from: "USE before", to: open, pairs: [] }] : []), ...(after.length ? [{ from: open, to: "USE after", pairs: [] }] : [])], hidden: 0 };
+    }
+    if (road) {
+      const at = new Set(files), has = (id) => road.took.includes(id) || id === goal, makers = (x) => road.took.filter((w) => w !== x && targetsOf(modelOf(w)).includes(x)), lines = new Map();
+      const tie = (a, b, pair) => { const from = road.heir(a), to = road.heir(b), key = from + ">" + to; if (from !== to && at.has(from) && at.has(to)) lines.set(key, { from, to, pairs: [...(lines.has(key) ? lines.get(key).pairs : []), pair] }); };
+      files.concat(road.took.filter((x) => !at.has(x))).forEach((to) => modelOf(to).steps.forEach((step) => inputsOf(step).forEach((i) => { const x = fileOf(i.node); if (x === to) return; if (has(x)) tie(x, to, [resolve(i.node), step.id]); else makers(x).forEach((w) => tie(w, to, [resolve(x), step.id])); })));
+      uncircle(lines, files);
+      const start = flow.models.has(goal) ? "" : goal, links = [...lines.values()], first = road.took.filter((x) => !links.some((e) => e.to === road.heir(x))), packs = rootPacks(start ? files : first, start ? (x) => x === goal : null, start, road.heir);
+      road.top = new Set(packs.flatMap((p) => p.tables));
+      const spread = (x) => { const m = modelOf(x), one = roadBox(x, road, true); return unfolded({ ...one, facts: "", h: 50 }, m, chapter); }, boxes = files.map((x) => (x === inside ? spread(x) : roadBox(x, road)));
+      if (inside && !at.has(inside)) {
+        const m = modelOf(inside), user = road.users.includes(inside), calls = unique(m.steps.filter((s) => s.calls && road.took.includes(s.calls)).map((s) => road.heir(s.calls)));
+        boxes.push({ ...spread(inside), ...(user ? { band: "Ai dùng" } : {}) });
+        if (user) links.push({ from: goal, to: inside, pairs: m.steps.map((s) => [resolve(goal), s.id]) });
+        else calls.forEach((to) => links.push({ from: inside, to, next: true, pairs: m.steps.filter((s) => s.calls && road.heir(s.calls) === to).map((s) => [s.id, s.calls]) }));
+      }
+      packs.forEach((p) => { boxes.unshift(p); p.readers.forEach((to) => links.push({ from: p.id, to, pairs: road.took.concat(files).filter((x) => road.heir(x) === to).flatMap((x) => modelOf(x).steps.flatMap((s) => inputsOf(s).filter((i) => p.tables.includes(i.node)).map((i) => [i.node, s.id]))) })); });
+      // Who reads the table: one box for each source at the very end, names only.
+      unique(road.users.map(laneOf)).forEach((name) => {
+        const mine = road.users.filter((x) => laneOf(x) === name && x !== inside);
+        if (!mine.length) return;
+        const shown = mine.length > 4 && !flow.allSources ? mine.slice(0, 3) : mine, rows = shown.map((x) => ({ ...mapNode(x), role: LANE[name] || "copy" })), id = "USE " + name;
+        if (shown.length < mine.length) rows.push({ id: "MORE", name: "+ " + (mine.length - shown.length) + " nơi nữa", role: "copy" });
+        boxes.push({ id, list: rows, band: "Ai dùng", role: "copy", h: rows.length * 27 + 11 });
+        links.push({ from: goal, to: id, pairs: mine.flatMap((x) => modelOf(x).steps.map((s) => [resolve(goal), s.id])) });
+      });
+      return { nodes: boxes, edges: links, hidden: road.hidden };
+    }
+    if (data.lookup) {
+      files.forEach((id) => flow.models.get(id).steps.filter((s) => files.includes(s.calls) && !inError(s)).forEach((s) => add(id, s.calls, { join: "TRƯỚC ĐÓ", extra: [] }, [s.id, s.calls])));
+      uncircle(edges, files);
+      const packs = banded() && !(open && slim && !tracing) ? rootPacks(files, tracing && ((x) => flow.trace.reached.has(x))) : [], told = new Set(packs.flatMap((p) => p.tables)), map = cards(nodes, edges, files, open, told);
+      packs.forEach((p) => { map.nodes.unshift(p); p.readers.forEach((to) => map.edges.push({ from: p.id, to, pairs: flow.models.get(to).steps.flatMap((s) => inputsOf(s).filter((i) => p.tables.includes(i.node)).map((i) => [i.node, s.id])) })); });
+      return { ...map, hidden: 0 };
+    }
     uncircle(edges, files);
     return { ...cards(nodes, edges, files, open), hidden: 0 };
 
@@ -2847,34 +3162,41 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
     if (n.list) {
       const pack = make("g", {});
       pack.append(make("rect", { class: "lay-pack", x: n.x, y: n.y, width: n.w, height: n.h, rx: 9 }));
+      const from = data.lookup && !/^(SRC|USE) /.test(n.id) ? unique(n.list.map((one) => homeOf(one.id))) : [];
+      if (from.length === 1 && n.list.every((one) => one.role === "source")) pack.append(make("text", { class: "band-sub", x: n.x + 4, y: n.y - 5 }, from[0]));
       n.list.forEach((one, i) => {
-        const row = make("g", { class: "lay-node inside role-" + one.role + (one.words ? " words" : ""), "data-go": one.id, transform: `translate(${n.x + 5}, ${n.y + 6 + i * 27})`, tabindex: 0, role: "button", "aria-label": nodeName(one.id) });
-        row.append(make("title", {}, nodeName(one.id)), make("rect", { class: "face", width: n.w - 10, height: 26, rx: 6 }), make("path", { class: "sign", d: ROLE[one.role][1], transform: "translate(6, 5)" }), make("text", { class: "name", x: 29, y: 17.5 }, cut(one.name, 28)));
+        const row = make("g", { class: "lay-node inside role-" + one.role + (one.words ? " words" : "") + (one.id === "MORE" ? " more" : ""), "data-go": one.id, transform: `translate(${n.x + 5}, ${n.y + 6 + i * 27})`, tabindex: 0, role: "button", "aria-label": one.id === "MORE" ? one.name : nodeName(one.id) });
+        row.append(make("title", {}, one.id === "MORE" ? "Xem hết" : nodeName(one.id)), make("rect", { class: "face", width: n.w - 10, height: 26, rx: 6 }), make("path", { class: "sign", d: ROLE[one.role][1], transform: "translate(6, 5)" }), make("text", { class: "name", x: 29, y: 17.5 }, cut(one.name, Math.max(n.band ? 8 : 28, Math.floor((n.w - 46) / 7.3)))));
         pack.append(row);
       });
       return pack;
     }
     const full = n.words && !flow.steps.has(n.id) ? [n.name, n.more].filter(Boolean).join(" ") : nodeName(n.id);
-    const group = make("g", { class: "lay-node role-" + n.role + (n.words ? " words" : "") + (n.open ? " open" : "") + (n.ghost ? " ghost" : ""), "data-go": n.id, tabindex: 0, role: "button", "aria-label": full, ...(n.folds ? { "aria-expanded": String(!!n.open) } : {}) });
+    const group = make("g", { class: "lay-node role-" + n.role + (n.words ? " words" : "") + (n.open ? " open" : "") + (n.small ? " small" : "") + (n.ghost ? " ghost" : ""), "data-go": n.id, tabindex: 0, role: "button", "aria-label": full, ...(n.folds ? { "aria-expanded": String(!!n.open) } : {}) });
     const tall = n.open ? n.top - 6 : n.top || n.h;
     if (!n.open) group.append(make("rect", { class: "back" + (n.fills && n.fills.length || n.takes ? " whole" : ""), width: n.w, height: n.h, rx: 8 }));
     group.append(make("title", {}, full + (flow.steps.has(n.id) ? "\n" + sentence(flow.steps.get(n.id)) : "")), make("rect", { class: "face", width: n.w, height: tall, rx: 8 }),
-      make("path", { class: "sign", d: ROLE[n.role][1], transform: `translate(10, ${tall / 2 - 8})` }), make("text", { class: "name", x: 34, y: n.open ? 17 : n.sub || n.more ? 21 : tall / 2 + 4.5 }, n.name));
-    if (n.more) group.append(make("text", { class: "name", x: 34, y: 37 }, n.more));
+      n.small ? "" : make("path", { class: "sign", d: ROLE[n.role][1], transform: `translate(10, ${n.says && n.says.length ? 12 : tall / 2 - 8})` }), make("text", { class: "name", x: n.small ? 13 : 34, y: n.small ? (n.more ? 20 : 27) : n.open ? 17 : n.sub || n.more || n.says && n.says.length ? 21 : tall / 2 + 4.5 }, n.name));
+    if (n.more) group.append(make("text", { class: "name", x: n.small ? 13 : 34, y: n.small ? 35 : 37 }, n.more));
     if (n.sub) group.append(make("text", { class: "sub", x: 34, y: n.open ? 33 : n.more ? 54 : 39 }, n.sub));
+    if (n.does) group.append(make("text", { class: "does", x: 34, y: tall - (n.facts ? 26 : 10) }, n.does));
+    (n.says || []).forEach((line, i, all) => group.append(make("text", { class: "does", x: 34, y: tall - (n.facts ? 26 : 10) - 16 * (all.length - 1 - i) }, line)));
     if (n.facts) group.append(make("text", { class: "sub", x: 34, y: tall - 10 }, n.facts));
     (n.takes || []).forEach((one, i) => {
       const row = make("g", { class: "lay-node inside take role-" + one.role, "data-go": one.id, transform: `translate(6, ${tall + 1 + i * 26})`, tabindex: 0, role: "button", "aria-label": nodeName(one.id) });
       row.append(make("title", {}, "Đọc " + nodeName(one.id)), make("rect", { class: "face", width: n.w - 12, height: 24, rx: 6 }), make("path", { class: "sign", d: ROLE[one.role][1], transform: "translate(6, 4)" }), make("text", { class: "name", x: 28, y: 16.5 }, cut(one.name, Math.floor((n.w - 44) / 7.2))));
       group.append(row);
     });
+    const writes = !!data.lookup;
     (n.fills || []).forEach((one, i) => {
       const row = make("g", { class: "lay-node fill role-" + one.role, "data-go": one.id, transform: `translate(6, ${tall + 1 + i * 26})`, tabindex: 0, role: "button", "aria-label": nodeName(one.id) });
-      row.append(make("title", {}, "Ghi vào " + nodeName(one.id)), make("rect", { class: "face", width: n.w - 12, height: 24, rx: 6 }), make("path", { class: "sign", d: ROLE[one.role][1], transform: "translate(6, 4)" }), make("text", { class: "name", x: 28, y: 16.5 }, cut(one.name, Math.floor((n.w - 46) / 7.6))));
+      row.append(make("title", {}, "Ghi vào " + nodeName(one.id)), make("rect", { class: "face", width: n.w - 12, height: 24, rx: 6 }), make("path", { class: "sign", d: ROLE[one.role][1], transform: "translate(6, 4)" }), make("text", { class: "name", x: 28, y: 16.5 }, cut(one.name, Math.floor((n.w - (writes ? 70 : 46)) / 7.6))));
+      if (writes) row.append(make("text", { class: "word", x: n.w - 20, y: 16, "text-anchor": "end" }, "ghi"));
       group.append(row);
     });
+    if (n.no) group.append(make("circle", { class: "turn-dot", cx: 2, cy: 2, r: 11 }), make("text", { class: "turn-no", x: 2, y: 6, "text-anchor": "middle" }, String(n.no)));
     if (n.folds) {
-      const fold = make("g", { class: "fold", transform: `translate(${n.w - 16}, ${tall / 2})`, ...(n.open ? { "data-fold": n.id } : {}) });
+      const fold = make("g", { class: "fold", transform: `translate(${n.w - 16}, ${n.says && n.says.length ? 20 : tall / 2})`, ...(n.open ? { "data-fold": n.id } : {}) });
       fold.append(make("circle", { r: 8 }), make("path", { d: n.open ? "M-4 0H4" : "M-4 0H4M0 -4V4" }));
       group.append(fold);
     }
@@ -2885,44 +3207,327 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
     drawParts(body, n.inner);
     return outer;
   }
-  function drawParts(into, { nodes, edges, parts, regions, labels }) {
+  function drawParts(into, { nodes, edges, parts, regions, labels, panels }) {
+    const heads = [];
+    (panels || []).forEach((p) => {
+      const lane = make("g", { class: "lay-lane role-" + p.role }), [kind, ...rest] = p.name.split(/ (?=pkg|\S+_)/i), sub = rest.length ? wrapped(rest.join(" "), 15, 3) : p.note ? wrapped(p.note, 16, 2) : [];
+      lane.append(make("rect", { x: p.x, y: p.y, width: p.w, height: p.h, rx: 12 }));
+      const head = make("g", { class: lane.getAttribute("class") + " band-head" });
+      head.append(make("path", { class: "band-sign", d: ROLE[p.role][1], transform: `translate(${p.x + (p.gut ? 12 : 21)}, ${p.y + (p.gut ? 12 : 7)})` }), make("text", { class: "band-name", x: p.x + (p.gut ? 34 : 43), y: p.y + (p.gut ? 25 : 20) }, p.gut ? kind : p.name + (p.note && p.w > 420 ? ", " + p.note : "")));
+      heads.push(head);
+      if (p.gut) sub.forEach((line, i) => { if (43 + i * 15 < p.h - 2) lane.append(make("text", { class: "band-sub", x: p.x + 13, y: p.y + 43 + i * 15 }, line)); });
+      into.append(lane);
+    });
     (parts || []).forEach((part) => { const group = make("g", { transform: `translate(${part.x}, ${part.y})` }); drawParts(group, part); into.append(group); });
     if (!nodes) return;
     (regions || []).forEach((r) => into.append(make("rect", { class: "lay-region", x: r.x, y: r.y, width: r.w, height: r.h, rx: 9 }), make("text", { class: "lay-region-name", x: r.x + 10, y: r.y + 17 }, cut(r.text[0].toUpperCase() + r.text.slice(1), Math.floor(r.w / 6.6)))));
     (labels || []).forEach((l) => into.append(make("text", { class: "lay-region-name", x: l.x, y: l.y }, l.text)));
     const rank = (e) => (e.risk ? 2 : e.join ? 1 : 0);
     [...edges].sort((a, b) => rank(a) - rank(b)).forEach((e) => { const line = make("path", { class: "lay-line" + (e.risk ? " risk" : e.next ? " next" : e.join ? " join" : ""), d: linkPath(e, 0, 0), "marker-end": "url(#lay-arrow)" }); line.pairs = e.pairs; into.append(line); });
+    into.append(...heads);
+    // "đọc", "ghi", "gọi" beside the arrow; arrows that stand close together share one word.
+    const told = [];
+    edges.filter((e) => e.word).sort((a, b) => b.points[b.points.length - 1][0] - a.points[a.points.length - 1][0]).forEach((e) => {
+      const [x, y] = e.wordAt || e.points[e.points.length - 1];
+      if (told.some((t) => Math.abs(t.y - y) < 2 && t.word === e.word && t.to === e.to && edges.filter((o) => o.to === e.to).length > 3)) return;
+      if (told.some((t) => Math.abs(t.y - y) < 14 && Math.abs(t.x - x) < 34 && (t.word === e.word || Math.abs(t.x - x) < 26))) return;
+      told.push({ x, y, word: e.word, to: e.to });
+      into.append(make("text", { class: "lay-line-word", ...(e.wordAt ? { x, y, "text-anchor": e.wordAt[2] } : { x: x + 7, y: y - 1 }) }, e.word));
+    });
     nodes.forEach((n) => into.append(drawNode(n)));
   }
 
+  /* ---------- where things live: one band for each source, behind the one map ---------- */
+
+  const laneOf = (id) => (homeOf(id) === "File SQL" ? "JupyterLab" : homeOf(id));
+  const LANE = { Hadoop: "source", "GitLab dbt": "file", JupyterLab: "python", Oracle: "program" }, PLACE = { Hadoop: "bảng gốc", "GitLab dbt": "file SQL dbt", JupyterLab: "file Python", Oracle: "proc và bảng" };
+  // Which sources there are is told by the whole folder; a picture that stays inside Oracle is cut into its levels instead.
+  const manyHomes = () => !onlyOracle() && (new Set([...flow.models.keys()].map(laneOf).filter((name) => LANE[name])).size > 1 || !!data.lookup && ["oracle", "dbt", "python"].filter((key) => data.lookup.counts[key]).length > 1);
+  const onlyOracle = () => flow.models.size > 0 && [...flow.models.keys()].every((x) => laneOf(x) === "Oracle");
+  const banded = () => !!data.lookup && (manyHomes() || onlyOracle());
+  const isAnswer = () => { const { kind, id } = flow.view; return banded() && (kind === "source" && (!flow.file || modelOf(flow.file).kind === "TABLE") || kind === "file" && modelOf(id).kind === "TABLE"); };
+  /* The band of a box. With several sources that is the source; inside Oracle it is the kind of thing, a package on its own. */
+  function bandOf(n) {
+    if (n.band) return n.band;
+    if (manyHomes()) return laneOf(n.id);
+    const m = flow.models.get(n.id);
+    return m.package ? "Package " + lower(m.package) : /VIEW/.test(m.kind) ? "View" : m.kind === "TABLE" ? "Bảng" : "Procedure";
+  }
+  /* Bands from top to bottom in the order of the data. One source may come twice, when it reads what another one made of its data. */
+  function bandRanks(nodes, ups) {
+    const first = Object.keys(LANE), left = new Set(nodes), at = new Map(nodes.map((n) => [n.id, n])), done = new Map(), bands = [];
+    const inBand = (name) => { const taken = []; for (let more = true; more;) { more = false; left.forEach((n) => { if (!taken.includes(n) && bandOf(n) === name && ups(n.id).every((id) => done.has(id) || taken.includes(at.get(id)))) { taken.push(n); more = true; } }); } return taken; };
+    while (left.size) {
+      const names = unique([...left].map(bandOf)).sort((a, b) => (first.indexOf(a) + 9) % 9 - (first.indexOf(b) + 9) % 9), sets = names.map((name) => [name, inBand(name)]).filter(([, list]) => list.length);
+      const [name, list] = sets.find(([band, set]) => set.length === [...left].filter((n) => bandOf(n) === band).length) || sets[0] || [bandOf([...left][0]), [[...left][0]]];
+      list.forEach((n) => { left.delete(n); done.set(n.id, bands.length); });
+      bands.push(name);
+    }
+    return { bands, of: done };
+  }
+  /* Tables that nothing here fills. They stand on top, so that the picture says where the data starts. */
+  function rootPacks(files, only, goal, heir = (x) => x) {
+    const wanted = goal ? homeOf(goal) : manyHomes() ? "Hadoop" : "Oracle", readers = new Map();
+    files.forEach((id) => flow.models.get(id).outside.forEach((x) => { if (!flow.models.has(x) && !/^FILE\./.test(x) && homeOf(x) === wanted && (!only || only(x))) readers.set(x, unique([...(readers.get(x) || []), heir(id)])); }));
+    const packs = new Map();
+    readers.forEach((list, x) => packs.set(list[0], [...(packs.get(list[0]) || []), x]));
+    return [...packs.values()].map((list, i) => {
+      const shown = list.length > 6 && !flow.allSources ? list.slice(0, 5) : list, rows = shown.map((x) => ({ ...mapNode(x), name: short(x).replace(/^.*__/, ""), role: "source" }));
+      if (shown.length < list.length) rows.push({ id: "MORE", name: "+ " + (list.length - shown.length) + " bảng nữa", role: "source" });
+      return { id: "SRC " + i, list: rows, tables: list, band: manyHomes() && LANE[wanted] ? wanted : "Bảng gốc", role: "source", h: rows.length * 27 + 11, readers: unique(list.flatMap((x) => readers.get(x))) };
+    });
+  }
+
+  /* The work of one step in a few words; a view that joins nothing still may change a column. */
+  function workOf(m) {
+    const does = doesOf(m)[0] || "", made = m.kind && /VIEW/.test(m.kind) && resultOf(m) ? resultOf(m).columns.filter((c) => c.how === "calc").map((c) => lower(c.name)) : [];
+    return does || (made.length ? "tính cột " + names(made, 2) : "");
+  }
+  /* A box of the road: what it does, then its name, then what it reads. */
+  /* Beside an open file the other boxes keep their place, their number and their name, in less room. */
+  let snug = 0;
+  function roadBox(x, road, whole) {
+    if (snug && !whole) {
+      const m = modelOf(x), said = m.kind === "TABLE" ? about(x).comment : stepTitle(x, road.id), size = Math.floor((snug - 20) / 6.9), text = said ? said[0].toUpperCase() + said.slice(1) : "", code = plainName(x), cutAt = code.length > size ? code.lastIndexOf("_", size - 1) + 1 || size : 0;
+      const lines = text ? wrapped(text, size, 2) : cutAt ? [code.slice(0, cutAt), cut(code.slice(cutAt), size)] : [code];
+      return { id: x, role: m.kind === "TABLE" ? "table" : x === road.id ? "result" : kindRole(m), name: lines[0], more: lines[1] || "", small: true, words: !!text, no: road.no.get(x), risk: m.steps.some(alarming), w: snug, h: 46 };
+    }
+    const m = modelOf(x), size = 22, name = m.kind && !outsider(m) && m.kind !== "TABLE" ? m.name : plainName(x), goal = x === road.id;
+    if (m.kind === "TABLE") { const said = about(x).comment, lines = said ? wrapped(said, 27, 2) : [nodeName(x)]; return { id: x, role: "table", name: lines[0], more: lines[1] || "", sub: said ? nodeName(x) : "bảng kết quả", words: !!said, w: 224, h: lines[1] ? 66 : 50 }; }
+    const title = stepTitle(x, road.id), lines = title ? wrapped(title[0].toUpperCase() + title.slice(1), size, 2) : [cut(name, size)], reads = unique(road.took.filter((y) => road.heir(y) === x).flatMap((y) => modelOf(y).outside)).filter((y) => !flow.models.has(y) && !/^FILE\./.test(y) && !road.top.has(y)).map((y) => short(y).replace(/^.*__/, "")), does = workOf(m);
+    const facts = reads.length ? "đọc " + names(reads, 1) : does;
+    if (whole) { lines[0] = cut(title ? title[0].toUpperCase() + title.slice(1) : name, 38); lines.length = 1; }
+    return { id: x, role: goal ? "result" : kindRole(m), name: lines[0], more: lines[1] || "", sub: title ? cut(name, 26) : (m.kind ? kindOf(m) + ", " : "") + m.steps.length + " bước", facts: cut(facts, 31), words: !!title, folds: true, risk: m.steps.some(alarming), no: road.no.get(x), w: 224, h: (lines[1] ? 66 : 50) + (facts ? 16 : 0) };
+  }
+  /* What the code cannot say: the meaning, in the words of whoever wrote the note about this table. */
+  function meaning(goal) {
+    const note = about(goal).notes.find((n) => n.own);
+    if (!note) return [h("span", { class: "lay-hint" }, "Chưa có ghi chú. Hỏi người phụ trách rồi ghi vào file ", h("code", {}, short(goal).toUpperCase() + ".md"), ".")];
+    // Under which heading each line stands: what the table is comes from its own heading when there is one.
+    const item = /^([-*]|\d+\.)\s+/, clean = (x) => x.replace(item, "").replace(/[`*]/g, "").replace(/\[Xác minh\]\s*$/, "").trim(), parts = [];
+    note.text.split(/\r?\n/).map((x) => x.trim()).filter((x) => x && !/^(```|\||---)/.test(x)).forEach((x) => { if (/^#/.test(x)) parts.push({ head: x.replace(/^#+\s*/, ""), lines: [] }); else (parts[parts.length - 1] || (parts.push({ head: "", lines: [] }), parts[0])).lines.push(x); });
+    const what = parts.find((x) => /^(là gì|ý nghĩa|mô tả|mục đích|nghiệp vụ)/i.test(x.head)), care = parts.filter((x) => /lưu ý|chú ý|dễ nhầm|cẩn thận|cần hỏi/i.test(x.head)).flatMap((x) => x.lines);
+    const first = (what ? what.lines : parts.flatMap((x) => x.lines)).find((x) => !item.test(x) && !/^(cập nhật|thẻ|nguồn)\b/i.test(x)), points = care.filter((x) => item.test(x));
+    return [first ? h("p", {}, cut(clean(first), 260)) : "", points.length ? h("ul", {}, points.slice(0, 3).map((x) => h("li", {}, cut(clean(x), 160)))) : ""];
+  }
+  /* Beside the picture: the short answers first, then the steps in the same numbers. */
+  /* The steps of the picture as cards: same number, same words, and one line on what goes in and out. */
+  function roadCards(goal) {
+    const road = roadFiles(goal), say = (list, most) => names(list.map((x) => short(x)), most);
+    if (!road.steps.length) return [];
+    return [h("div", { class: "lay-cards" }, road.hidden ? h("p", { class: "lay-hint" }, "Trước đó còn " + road.hidden + " bước nữa.") : "", road.steps.map((x) => {
+      const m = modelOf(x), mine = road.took.filter((y) => road.heir(y) === x), title = stepTitle(x, goal), to = targetsOf(m), from = unique(mine.flatMap((y) => modelOf(y).outside)).filter((y) => !mine.includes(y) && !to.includes(y) && !/^FILE\./.test(y)), last = x === goal || to.includes(goal), count = m.steps.filter(alarming).length;
+      const does = workOf(m).split(", ").filter((w) => !/^(xoá|cập nhật|sửa)/.test(w)).join(", "), name = m.kind && !outsider(m) ? fullName(m) : plainName(x);
+      const line = [from.length ? "Đọc " + say(from, 3) : "", does, to.length ? "ghi vào " + say(to, 2) : ""].filter(Boolean).join(", ").replace(/^./, (c) => c.toUpperCase()), also = mine.filter((y) => y !== x);
+      return h("button", { class: "lay-card role-" + (LANE[laneOf(x)] || "file"), onclick: () => openNode(x) }, h("span", { class: "no" }, String(road.no.get(x))),
+        h("span", { class: "body told" }, h("span", { class: "top" }, h("b", {}, title ? title[0].toUpperCase() + title.slice(1) : name), last && x !== goal ? tag("result", "Ghi bảng này") : manyHomes() ? badge(laneOf(x)) : h("span", { class: "lay-home role-program" }, kindOf(m))), title && h("code", {}, name), h("span", { class: "line" }, m.guide ? m.guide.summary : line + "." + (also.length ? " Gồm cả " + names(also.map(plainName), 3) + "." : "")), count > 0 && h("span", { class: "line amber" }, count + " chỗ ghép có thể nhân dòng")), h("span", { class: "go" }, "\u203a"));
+    }))];
+  }
+  function answerPage(goal) {
+    const b = { way: wayTo(goal), readers: unique((flow.readers.get(goal) || []).map(fileOf)).filter((x) => modelOf(x).kind !== "TABLE") }, model = flow.models.get(goal), M = (id) => flow.models.get(id), comment = about(goal).comment, table = tables.get(goal), step = model && resultOf(model), way = b.way, links = (list, most) => list.slice(0, most).map((x, i) => [i ? ", " : "", link(short(x), () => openNode(x))]).flat().concat(list.length > most ? " và " + (list.length - most) + " nơi nữa" : "");
+    const writers = way ? way.all.filter((x) => targetsOf(M(x)).includes(goal)) : [], home = LANE[laneOf(goal)] ? laneOf(goal) : "JupyterLab", fact = (name, ...body) => h("div", { class: "lay-fact" }, h("dt", {}, name), h("dd", {}, ...body.flat()));
+    const roots = way ? ["Hadoop", "Oracle"].map((name) => [name, way.lost.filter((x) => homeOf(x) === name)]).filter(([, list]) => list.length) : [];
+    const fixed = (x) => { const cols = unique(M(x).steps.filter((s) => s.target === goal).flatMap((s) => s.columns.map((c) => lower(c.name)))).filter((c) => c !== "*"); return "chỉ sửa" + (cols.length ? " cột " + names(cols, 2) : ""); };
+    // The same colours and signs as in the picture, so that a name is found there at a glance.
+    const tile = (x, name, note) => h("button", { class: "lay-tile role-" + (LANE[laneOf(x)] || "copy"), title: nodeName(x), onclick: () => openNode(x) }, svgIcon(flow.models.has(x) && M(x).kind !== "TABLE" ? LANE[laneOf(x)] || "copy" : "source"), h("span", {}, name || short(x)), note && h("small", {}, note)), tiles = (list, most) => h("div", { class: "lay-tiles" }, list.slice(0, most).map((x) => tile(x)), list.length > most ? h("span", { class: "lay-hint" }, "và " + (list.length - most) + " nơi nữa") : "");
+    const facts = [h("dl", { class: "lay-facts lay-key-facts" },
+      way ? fact("Đến từ", roots.length ? roots.map(([name, list]) => h("div", { class: "lay-from" }, badge(name), tiles(list, 6))) : "do code tự tạo, không đọc bảng nào từ ngoài") : "",
+      fact(writers.length && writers.every((x) => laneOf(x) !== "Oracle") ? "File ghi" : "Proc ghi", writers.length ? h("div", { class: "lay-tiles" }, writers.slice(0, 5).map((x) => tile(x, M(x).kind && !outsider(M(x)) ? fullName(M(x)) : plainName(x), way.repairs.includes(x) ? fixed(x) : ""))) : (data.lookup.counts || {}).oracle || home !== "Oracle" ? "không thấy trong code trên máy này, có thể chưa tải về" : ["Chưa biết, vì máy này chưa có code Oracle. ", link("Xem cách thêm", () => { location.href = "/?nguon=oracle"; })]),
+      way && way.starters.length ? fact("Ai chạy", tiles(way.starters, 4)) : "",
+      fact("Ai dùng", way ? (way.readers.length ? tiles(unique(way.readers.map(fileOf)), 6) : "không thấy nơi nào trong code đã đọc") : tiles(b.readers, 6)),
+      way ? fact("Chưa biết", h("span", { class: "dim" }, [way.lost.length ? "ai nạp dữ liệu vào bảng gốc" : "", [...way.all, ...way.starters].some((x) => M(x).when) ? "" : "cái gì chạy các bước này, mấy giờ"].filter(Boolean).join("; ") || "không có gì")) : ""),
+      h("section", { class: "lay-meaning" + (about(goal).notes.some((n) => n.own) ? "" : " empty") }, h("h3", {}, "Nghiệp vụ"), ...meaning(goal))];
+    const cols = (step ? step.columns : table ? table.columns : []).filter((c) => c.name !== "*"), more = model && model.kind === "TABLE" ? tableMore(model) : told(goal);
+    return [h("div", { class: "lay-head told" }, h("h1", { class: comment ? "" : "mono" }, comment || plainName(goal)), h("div", { class: "lay-row real" }, comment && h("code", {}, plainName(goal)), badge(home), table && table.owner && home === "Oracle" ? h("small", {}, "schema " + table.owner) : "")), ...roadCards(goal), facts[1],
+      cols.length ? block(step ? "Một cột được tính ra sao?" : cols.length + " cột được dùng", step ? "bấm tên cột" : "", h("div", { class: "lay-row tight" }, cols.slice(0, 40).map((c) => (step ? h("button", { class: "lay-key", onclick: () => traceColumn(step.id, c.name) }, lower(c.name)) : h("code", { class: "lay-key" }, lower(c.name)))), cols.length > 40 ? h("span", { class: "lay-hint" }, "và " + (cols.length - 40) + " cột nữa, gõ tên vào ô tìm") : "")) : "",
+      facts[0],
+      ...(more.length ? [h("details", { class: "lay-deep" }, h("summary", {}, "Chi tiết cho người đọc code"), ...more)] : [])];
+  }
+  const badge = (home) => h("span", { class: "lay-home role-" + (LANE[home] || "copy") }, home);
+
+  /* ---------- the front page: what can be asked, and what is there in each source ---------- */
+
+  const wanted = new URLSearchParams(location.search).get("nguon");
+  const isStart = () => !!data.lookup && flow.view.kind === "home" && (!flow.models.size || banded() || !!wanted);
+  const SOURCES = [["oracle", "Oracle", "proc và bảng"], ["dbt", "GitLab dbt", "file"], ["python", "JupyterLab", "file"], ["hadoop", "Hadoop", "bảng"]];
+  const homeOfLine = (x) => (x.type === "table" ? { oracle: "Oracle", hadoop: "Hadoop", dbt: "GitLab dbt" }[x.source] : x.area === "python" ? "JupyterLab" : x.area === "dbt" ? "GitLab dbt" : "Oracle") || "Oracle";
+  const lineWords = (x) => (x.type === "table" ? x.comment || (x.by.length ? "ghi bởi " + names(x.by.map(lower), 1) : "bảng gốc") : x.writes.length ? "ghi vào " + names(x.writes.map(lower), 1) : x.label);
+  const lineCard = (x) => h("button", { class: "lay-item role-" + LANE[homeOfLine(x)], onclick: () => jump(x.id, x.open) }, svgIcon(x.type === "table" ? "table" : LANE[homeOfLine(x)]), h("span", { class: "body" }, h("b", {}, lower(x.name)), h("small", {}, lineWords(x))));
+  const HOW = {
+    oracle: [["Ở máy vào được Oracle, chạy ", h("code", {}, "py -m oragraph queries TEN_SCHEMA --out sql"), "."], ["Mở ", h("code", {}, "04_source.sql"), " bằng SQL Developer, chạy, rồi xuất kết quả thành ", h("code", {}, "source.csv"), ". Một file này chứa mọi proc."], ["Bỏ file vào một thư mục, thêm thư mục đó vào lệnh ", h("code", {}, "lookup"), "."]],
+    dbt: [["Tải project dbt từ GitLab về máy (git clone hoặc Download ZIP)."], ["Thêm thư mục đó vào lệnh ", h("code", {}, "lookup"), "."]],
+    python: [["Trong JupyterLab, tải các file .py và .ipynb về một thư mục."], ["Thêm thư mục đó vào lệnh ", h("code", {}, "lookup"), "."]],
+    hadoop: [["Không cần tải gì từ Hadoop. Bảng Hadoop hiện ra khi có code dbt hoặc Python đọc nó."]],
+  };
+  async function browse(source) {
+    flow.shelf = { source, list: null };
+    try { flow.shelf.list = await (await fetch("/api/search?" + new URLSearchParams({ q: "", in: source }))).json(); } catch { toast("Oragraph đã tắt. Mở lại bằng lệnh lookup.", true); }
+    if (isStart()) drawLayers();
+  }
+  function startPage() {
+    const { counts, folders, skipped } = data.lookup, many = (key) => (counts[key] || 0) + (key === "oracle" ? counts["oracle tables"] || 0 : key === "hadoop" ? counts["hadoop tables"] || 0 : 0), there = SOURCES.filter(([key]) => many(key)), missing = (key) => key === "oracle" ? !counts.oracle : !many(key);
+    if (!flow.shelf) { const asked = wanted, known = SOURCES.some(([key]) => key === asked); if (known || there.length) browse(known ? asked : there[0][0]); }
+    const shelf = flow.shelf || {};
+    return [h("div", { class: "lay-head told" }, mapGoal() ? h("h1", {}, "Ví dụ: ", h("code", {}, plainName(mapGoal())), " được tạo ra thế nào") : h("h1", {}, "Dữ liệu chảy qua đâu"), h("p", {}, flow.models.size ? "Bấm một ô để xem từng bước bên trong. Muốn hỏi bảng, proc hoặc cột khác thì gõ tên vào ô tìm phía trên." : "Gõ tên bảng, proc hoặc cột vào ô tìm phía trên. Sơ đồ sẽ hiện ở bên trái.")),
+      mapGoal() ? roadCards(mapGoal()) : "",
+      h("section", { class: "lay-block" }, h("h3", {}, "Có gì trong mỗi nguồn"),
+        h("div", { class: "lay-shelves", role: "tablist" }, SOURCES.map(([key, name, what]) => h("button", { role: "tab", class: "role-" + LANE[name] + (missing(key) ? " none" : ""), "aria-selected": String(shelf.source === key), onclick: () => browse(key) }, svgIcon(LANE[name]), h("span", {}, h("b", {}, name), h("small", {}, missing(key) ? "chưa có" : many(key).toLocaleString("vi-VN") + " " + what))))),
+        shelf.source && missing(shelf.source) ? h("ol", { class: "lay-how" }, HOW[shelf.source].map((x) => h("li", {}, ...x))) : "",
+        shelf.source && missing(shelf.source) && !(shelf.list || []).length ? "" : shelf.list ? [h("div", { class: "lay-items" }, shelf.list.slice(0, 60).map(lineCard)), shelf.list.length > 59 ? h("p", { class: "lay-hint" }, "Đang hiện 60 mục đầu. Gõ tên vào ô tìm để thấy mục khác.") : ""] : h("p", { class: "lay-hint" }, "Đang đọc…")),
+      skipped.length ? h("details", { class: "lay-warn" }, h("summary", {}, skipped.length + " file không đọc được"), h("ul", {}, skipped.map((x) => h("li", {}, x)))) : "", h("p", { class: "lay-hint" }, "Thư mục đang đọc: " + folders.join(", ") + ".")];
+  }
+  function route(edges, drawn, nodes, at, size) {
+    const xs = new Set(), ys = new Set([size.head - 8, size.h - 6]);
+    nodes.forEach((n) => { [-18, -28, -38, -48].forEach((d) => xs.add(n.x + d)); [16, 26, 36, 46].forEach((d) => xs.add(n.x + n.w + d)); [0, 24].forEach((d) => xs.add(n.x + n.w / 2 + d)); [0, 13, -13].forEach((d) => ys.add(n.y + n.h / 2 + d)); [-18, -24].forEach((d) => ys.add(n.y + d)); [9, 15].forEach((d) => ys.add(n.y + n.h + d)); });
+    const X = [...xs].filter((v) => v > 2 && v < size.w - 2).sort((a, b) => a - b), Y = [...ys].filter((v) => v > size.head - 12 && v < size.h - 2).sort((a, b) => a - b), W = X.length, N = W * Y.length;
+    const hits = (x1, y1, x2, y2) => nodes.some((n) => Math.max(x1, x2) > n.x - 7 && Math.min(x1, x2) < n.x + n.w + 7 && Math.max(y1, y2) > n.y - 7 && Math.min(y1, y2) < n.y + n.h + 7);
+    const right = new Uint8Array(N), down = new Uint8Array(N);
+    for (let j = 0; j < Y.length; j += 1) for (let i = 0; i < W; i += 1) { const k = j * W + i; right[k] = i + 1 < W && !hits(X[i], Y[j], X[i + 1], Y[j]) ? 1 : 0; down[k] = j + 1 < Y.length && !hits(X[i], Y[j], X[i], Y[j + 1]) ? 1 : 0; }
+    const used = drawn.flatMap((e) => e.points.slice(1).map((p, i) => ({ e, a: e.points[i], b: p })));
+    const toll = (e, x1, y1, x2, y2) => {
+      const flat = y1 === y2;
+      return used.reduce((sum, u) => {
+        const [ax, ay] = u.a, [bx, by] = u.b, level = ay === by, kin = u.e.from === e.from && !!u.e.next === !!e.next || u.e.to === e.to && !!u.e.next === !!e.next && !!u.e.low === !!e.low;
+        if (level === flat) { const gap = flat ? Math.abs(ay - y1) : Math.abs(ax - x1), over = flat ? Math.min(Math.max(ax, bx), Math.max(x1, x2)) - Math.max(Math.min(ax, bx), Math.min(x1, x2)) : Math.min(Math.max(ay, by), Math.max(y1, y2)) - Math.max(Math.min(ay, by), Math.min(y1, y2)); return over > 0 && gap < 8 && !kin ? sum + 60 + over * 4 : sum; }
+        const cross = flat ? ax > Math.min(x1, x2) && ax <= Math.max(x1, x2) && y1 > Math.min(ay, by) && y1 < Math.max(ay, by) : ay > Math.min(y1, y2) && ay <= Math.max(y1, y2) && x1 > Math.min(ax, bx) && x1 < Math.max(ax, bx);
+        return cross && !kin ? sum + 45 : sum;
+      }, 0);
+    };
+    const ix = (v) => X.indexOf(v), iy = (v) => Y.indexOf(v);
+    const far = (e) => { const a = at.get(e.from), b = at.get(e.to); return Math.abs(a.x - b.x) + Math.abs(a.y - b.y); };
+    [...edges].sort((a, b) => !!a.next - !!b.next || far(a) - far(b)).forEach((e) => {
+      const a = at.get(e.from), b = at.get(e.to), o = e.next || e.low ? 1 : 0;
+      // Against the usual direction a line has a place of its own, so that arrows never meet head-on.
+      const doors = (n, out, o) => [["r", n.x + n.w + 16, n.y + n.h / 2 + (out ? o : -1) * 13, n.x + n.w, n.y + n.h / 2 + (out ? o : -1) * 13], ["l", n.x - 18, n.y + n.h / 2 + (out ? -1 : o) * 13, n.x, n.y + n.h / 2 + (out ? -1 : o) * 13], out ? ["b", n.x + n.w / 2 + o * 24, n.y + n.h + 9, n.x + n.w / 2 + o * 24, n.y + n.h] : ["t", n.x + n.w / 2 + o * 24, n.y - 18, n.x + n.w / 2 + o * 24, n.y]].filter(([, x, y]) => ix(x) >= 0 && iy(y) >= 0);
+      const starts = doors(a, true, e.next ? 1 : 0), ends = doors(b, false, o), goal = new Map(ends.map((d) => [iy(d[2]) * W + ix(d[1]), d]));
+      const best = new Float64Array(N * 2).fill(Infinity), from = new Int32Array(N * 2).fill(-1), heap = [], first = new Map();
+      const push = (c, s) => { let i = heap.push([c, s]) - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
+      const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { let m = i; [2 * i + 1, 2 * i + 2].forEach((c) => { if (c < heap.length && heap[c][0] < heap[m][0]) m = c; }); if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
+      starts.forEach((d) => { const s = (iy(d[2]) * W + ix(d[1])) * 2 + (d[0] === "b" ? 1 : 0), c = d[0] === "l" ? 90 : 0; if (c < best[s]) { best[s] = c; first.set(s, d); push(c, s); } });
+      let end = -1, cost = Infinity;
+      while (heap.length) {
+        const [c, s] = pop();
+        if (c > best[s]) continue;
+        if (c >= cost) break;
+        const k = s >> 1, turn = s & 1, i = k % W, j = (k - i) / W, door = goal.get(k);
+        if (door) { const more = (door[0] === "t") === !!turn ? 0 : 30, side = door[0] === "r" ? 90 : 0; if (c + more + side < cost) { cost = c + more + side; end = s; } }
+        [[1, 0, right[k]], [-1, 0, i ? right[k - 1] : 0], [0, 1, down[k]], [0, -1, j ? down[k - W] : 0]].forEach(([dx, dy, ok]) => {
+          if (!ok) return;
+          const t = (k + dx + dy * W) * 2 + (dy ? 1 : 0), x2 = X[i + dx], y2 = Y[j + dy], next = c + Math.abs(X[i] - x2) + Math.abs(Y[j] - y2) + (turn === (dy ? 1 : 0) ? 0 : 30);
+          if (next >= best[t]) return;
+          const sum = next + toll(e, X[i], Y[j], x2, y2);
+          if (sum < best[t]) { best[t] = sum; from[t] = s; push(sum, t); }
+        });
+      }
+      if (end < 0) { e.points = [[a.x + a.w, a.y + a.h / 2], [b.x - 9, b.y + b.h / 2]]; return; }
+      const door = goal.get(end >> 1), path = [];
+      let s = end;
+      while (s >= 0) { const k = s >> 1; path.unshift([X[k % W], Y[(k - (k % W)) / W]]); if (from[s] < 0) break; s = from[s]; }
+      path.unshift(first.get(s).slice(3));
+      path.push(door[0] === "t" ? [door[3], door[4] - 9] : door[0] === "l" ? [door[3] - 9, door[4]] : [door[3] + 9, door[4]]);
+      e.points = path.filter((p, i) => !i || i === path.length - 1 || !(path[i - 1][0] === p[0] && p[0] === path[i + 1][0] || path[i - 1][1] === p[1] && p[1] === path[i + 1][1]));
+      e.points.slice(1).forEach((p, i) => used.push({ e, a: e.points[i], b: p }));
+      if (door[0] !== "t") e.wordAt = [door[3] + (door[0] === "l" ? -12 : 12), door[4] - 5, door[0] === "l" ? "end" : "start"];
+    });
+  }
+
+  /* What lights up with one box. For a table that is the whole way to it and who reads it. */
+  function roadOf(id) {
+    const way = banded() && flow.models.has(id) && modelOf(id).kind === "TABLE" && wayTo(id);
+    return way ? unique([id, ...flow.order.filter((x) => modelOf(x).kind === "TABLE" && modelOf(x).outside.some((w) => way.all.includes(w)) && way.all.some((w) => modelOf(w).outside.includes(x))), ...way.lost, ...way.all, ...way.starters, ...way.readers.map(fileOf)]).flatMap(covers) : covers(id);
+  }
+  /* A question about one table is drawn with what belongs to it and nothing else: what comes before, who starts it, who reads it. */
+  const ROAD = { before: 9, after: 6 };
+  function roadFiles(id, open) {
+    const model = flow.models.get(id), way = model ? wayTo(id, true) : null, readers = unique((flow.readers.get(id) || []).map(fileOf)).filter((x) => x !== id && modelOf(x).kind !== "TABLE");
+    const all = way ? way.all : [], after = way ? unique(way.readers.map(fileOf)) : readers;
+    // A file that only hands its table on to one other file of the same source is told with that file.
+    const into = new Map(), nextOf = (x) => all.filter((y) => y !== x && (modelOf(y).outside.includes(x) || modelOf(x).steps.some((s) => s.target && s.target !== id && modelOf(y).outside.includes(s.target))));
+    if (all.length > 5) all.forEach((x) => { const m = modelOf(x), next = nextOf(x); if (x !== id && !m.kind && !m.guide && !m.says && m.steps.length === 1 && !joinsOf(m.steps[0]).length && !groupsRows(m.steps[0]) && !targetsOf(m).includes(id) && next.length === 1 && laneOf(next[0]) === laneOf(x)) into.set(x, next[0]); });
+    const heir = (x) => (into.has(x) ? heir(into.get(x)) : x), steps = all.filter((x) => !into.has(x)), main = steps.slice(-ROAD.before), kept = main.length ? [...main] : after.slice(0, ROAD.after);
+    // The open file is always drawn, also one that is told with another file.
+    if (open && !kept.includes(open) && (into.has(open) || !main.length && after.includes(open))) { into.delete(open); kept.push(open); }
+    const took = all.filter((x) => kept.includes(heir(x)));
+    const files = new Set([...kept, ...(model ? [id] : [])]);
+    return { id, way, steps: main, no: new Map(main.map((x, i) => [x, i + 1])), heir, took: main.length ? took : kept, files: flow.order.filter((x) => files.has(x)), users: main.length ? after : [], hidden: steps.length - main.length };
+  }
+  /* What one step does, in the words of its writer, else in the words of the code. */
+  function stepTitle(x, goal) {
+    const m = modelOf(x), told = m.guide ? m.guide.short || m.guide.title : m.says;
+    if (told) return told.replace(/\.$/, "");
+    const on = m.steps.filter((s) => s.target), cols = unique(on.flatMap((s) => s.columns.map((c) => lower(c.name)))).filter((c) => c !== "*");
+    if (on.length && on.every((s) => s.verb === "update")) return "Sửa lại" + (cols.length ? " cột " + names(cols, 1) : " " + names(targetsOf(m).map(short), 1));
+    return "";
+  }
+  /* The table the overview is about. It stays while its boxes are opened, and changes only for a question about something else. */
+  const nearGoal = () => { const near = data.lookup && data.lookup.near; return near && (flow.readers.has(near) || flow.models.has(near)) && (!flow.models.has(near) || !modelOf(near).kind || modelOf(near).kind === "TABLE") ? near : ""; };
+  function holds(goal, id) {
+    if (!goal || !flow.models.has(goal) && !flow.readers.has(goal)) return false;
+    if (goal === id) return true;
+    const road = roadFiles(goal);
+    return road.took.includes(id) || road.users.includes(id) || !!road.way && road.way.starters.includes(id) || !flow.models.has(goal) && flow.models.has(id) && modelOf(id).outside.includes(goal) || road.took.some((x) => modelOf(x).outside.includes(id) || targetsOf(modelOf(x)).includes(id));
+  }
+  function goalNow(before) {
+    const { kind, id } = flow.view, near = nearGoal(), file = flow.file;
+    if (!banded()) return "";
+    if (kind === "home") return near;
+    if (isAnswer()) return flow.held && holds(before, id) ? before : id;
+    if (!file) return "";
+    const m = modelOf(file), made = (x) => targetsOf(x).filter((y) => flow.models.has(y)), own = roadFiles(file);
+    return [before, near, ...made(m), ...m.steps.filter((s) => flow.models.has(s.calls)).flatMap((s) => made(modelOf(s.calls)))].find((x) => holds(x, file)) || (own.files.length > 1 || !m.steps.some((s) => s.calls) ? file : "");
+  }
+  const mapGoal = () => (!flow.goal ? "" : flow.view.kind === "column" && flow.trace && ![...flow.trace.reached.keys()].every((x) => holds(flow.goal, fileOf(x))) ? "" : flow.goal);
+  const toOverview = () => { const goal = flow.goal; if (!goal || goal === nearGoal()) open("home"); else if (flow.models.has(goal) && modelOf(goal).kind !== "TABLE") open("source", goal); else openNode(goal); };
   function drawMap() {
-    const box = el("lay-map"), { kind, id } = flow.view, tracedAt = flow.oracle && kind === "column" ? flow.trace.path.find((p) => p.step && p.column && p.column.how === "calc") : null, open = kind === "home" ? null : tracedAt ? fileOf(tracedAt.node) : flow.file, chapter = kind === "step" || kind === "chapter" ? chapterNo(id) : -1, trace = flow.trace;
-    const about = open + "@" + chapter + (tracedAt ? id + flow.view.column : ""), key = about + "|" + box.clientWidth + "x" + box.clientHeight;
+    const box = el("lay-map"), { kind, id } = flow.view, tracedAt = flow.oracle && kind === "column" ? answerOf(flow.trace) : null, open = kind === "home" || kind === "column" && mapGoal() ? null : tracedAt ? fileOf(tracedAt.node) : flow.file, chapter = kind === "step" || kind === "chapter" ? chapterNo(id) : -1, trace = flow.trace;
+    const about = open + "@" + (kind === "step" && open && modelOf(open).steps.length > 6 && mapGoal() && !flow.allSources ? id : chapter) + "@" + mapGoal() + (tracedAt ? id + flow.view.column : ""), key = about + "|" + (flow.allSources ? "all " : "") + box.clientWidth + "x" + box.clientHeight;
     el("lay-map-title").replaceChildren(...(trace ? [h("span", { class: "lay-row" }, "Đang tô đường đi của", link(columnText(trace.column), () => traceColumn(trace.start, trace.column)), h("button", { class: "lay-turn", onclick: () => { flow.trace = null; if (kind === "column") goFile(); else drawLayers(); } }, "Bỏ tô"))]
-      : [h("strong", {}, flow.oracle && open && flow.order.length > MANY_FILES ? "Quanh " + nodeName(open) + ": cái gì ở trước, cái gì ở sau" : flow.oracle ? "Toàn cảnh, từ bảng nguồn tới kết quả" : "Toàn cảnh, từ đầu tới bảng cuối"), h("span", {}, " Bấm + để mở, \u2212 để thu lại.")]));
+      : mapGoal() && kind !== "home" && (id !== mapGoal() || open && modelOf(open).kind !== "TABLE") ? [h("span", { class: "lay-row back" }, h("button", { class: "lay-turn", onclick: toOverview }, "\u2039 Về tổng quát"), h("strong", {}, "Tổng quát " + plainName(mapGoal())))]
+      : [h("strong", {}, mapGoal() && !(flow.models.has(mapGoal())) ? plainName(mapGoal()) + " đang được dùng ở đâu" : mapGoal() ? (kind === "home" ? "Ví dụ: " : "") + "dữ liệu đi từ trên xuống tới ".replace(/^d/, kind === "home" ? "d" : "D") + plainName(mapGoal()) : flow.oracle && open && (banded() || !data.lookup && flow.order.length > MANY_FILES) ? "Quanh " + nodeName(open) + ": cái gì ở trước, cái gì ở sau" : flow.oracle ? "Toàn cảnh, từ bảng nguồn tới kết quả" : "Toàn cảnh, từ đầu tới bảng cuối"), h("span", {}, " Bấm + để mở, \u2212 để thu lại.")]));
     if (flow.drawn !== key) {
       flow.drawn = key;
       slim = box.clientWidth < 560;
-      const map = wholeMap(open, chapter);
-      if (!map.nodes.length) box.replaceChildren(h("p", { class: "lay-hint" }, flow.oracle ? `Có ${flow.order.length} mục, vẽ chung một hình sẽ không đọc được. Tìm hoặc chọn một mục, sơ đồ sẽ hiện mục đó cùng những gì ngay trước và sau.` : `Có ${flow.order.length} file, vẽ chung một hình sẽ không đọc được. Tìm hoặc chọn một file, sơ đồ sẽ hiện file đó cùng các file ngay trước và sau.`));
+      const inside = open && flow.models.has(open) && modelOf(open).kind !== "TABLE", side = mapGoal() && (inside || kind === "column") && box.clientWidth < 700, way = open && wayTo(open);
+      snug = side ? 122 : 0;
+      let map = wholeMap(open, chapter);
+      if (!mapGoal() && way && (way.list.length > 1 || goalIsTable(open))) map.nodes.forEach((n) => { n.no = way.no.get(n.id); });
+      const wordOf = (e) => { const to = flow.models.get(e.to); return e.next ? "gọi" : to && to.kind === "TABLE" ? "ghi" : ""; };
+      if (data.lookup) map.edges.forEach((e) => { e.word = wordOf(e); });
+      if (!map.nodes.length) box.replaceChildren(h("p", { class: "lay-hint" }, data.lookup ? "Sơ đồ hiện ở đây sau khi bạn chọn một bảng." : flow.oracle ? `Có ${flow.order.length} mục, vẽ chung một hình sẽ không đọc được. Tìm hoặc chọn một mục, sơ đồ sẽ hiện mục đó cùng những gì ngay trước và sau.` : `Có ${flow.order.length} file, vẽ chung một hình sẽ không đọc được. Tìm hoặc chọn một file, sơ đồ sẽ hiện file đó cùng các file ngay trước và sau.`));
       else {
-        const size = grid(map.nodes, map.edges, box.clientWidth - 30), pad = 12, wide = size.w + pad * 2, tall = size.h + pad * 2;
-        const k = Math.min(1, Math.max(slim ? Math.max(0.72, Math.min(0.88, (box.clientWidth - 14) / wide)) : 0.81, Math.min((box.clientWidth - 6) / wide, (box.clientHeight - 6) / tall)));
+        let size = grid(map.nodes, map.edges, box.clientWidth - 30, mapGoal() ? "road" : banded());
+        // Never three beside each other: the boxes may be wider.
+        if (side && size.across < 3) { snug = 178; map = wholeMap(open, chapter); map.edges.forEach((e) => { e.word = wordOf(e); }); size = grid(map.nodes, map.edges, box.clientWidth - 30, "road"); }
+        const pad = 12, wide = size.w + pad * 2, tall = size.h + pad * 2, room = Math.min((box.clientWidth - 6) / wide, (box.clientHeight - 6) / tall);
+        const fit = (box.clientWidth - 14) / wide, k = side ? Math.min(1, fit, Math.max(0.84, room)) : Math.min(1, Math.max(slim ? Math.max(banded() ? 0.66 : 0.72, Math.min(0.88, (box.clientWidth - 14) / wide)) : data.lookup ? (room >= 0.72 ? room : Math.min(0.88, (box.clientWidth - 14) / wide)) : 0.81, room));
         const picture = make("svg", { viewBox: `${-pad} ${-pad} ${wide} ${tall}`, width: Math.round(wide * k), height: Math.round(tall * k), class: "lay-svg" });
         drawParts(picture, size);
         box.replaceChildren(picture);
-        el("lay-map").parentNode.querySelectorAll(".lay-key-row > span").forEach((key) => { key.hidden = flow.oracle && !picture.querySelector(key.dataset.has); });
+        box.parentNode.querySelectorAll(".lay-key-row > span").forEach((key) => { key.hidden = flow.oracle && !picture.querySelector(key.dataset.has); });
       }
     }
     // Light up what is open now, or the traced path, with the lines in and out of it.
-    const mine = new Set(kind === "home" || kind === "file" && modelOf(id).kind !== "TABLE" ? [] : kind === "column" ? [] : covers(id)), lit = new Set(mine), path = trace && new Set([...trace.lines.values()].map(([a, b]) => a + ">" + b));
+    const mine = new Set(kind === "home" || kind === "file" && modelOf(id).kind !== "TABLE" || kind === "source" && id === mapGoal() && flow.models.has(id) ? [] : kind === "column" ? [] : roadOf(id)), road = !trace && banded() && kind === "file" && modelOf(id).kind === "TABLE", lit = new Set(mine), path = trace && new Set([...trace.lines.values()].map(([a, b]) => a + ">" + b));
     if (trace) trace.reached.forEach((_, node) => lit.add(node));
+    if (data.lookup && kind === "source") (flow.readers.get(id) || []).forEach((x) => flow.models.get(x).steps.filter((s) => inputsOf(s).some((i) => i.node === id)).forEach((s) => lit.add(s.id)));
     box.querySelectorAll(".lay-line").forEach((line) => {
-      const on = line.pairs.some(([a, b]) => (path ? path.has(a + ">" + b) : mine.has(a) !== mine.has(b) || mine.has(a) && mine.has(b)));
+      const on = line.pairs.some(([a, b]) => (path ? path.has(a + ">" + b) : road ? mine.has(a) && mine.has(b) : mine.has(a) || mine.has(b)));
       line.classList.toggle("lit", on);
       if (on && !path) line.pairs.filter(([a, b]) => mine.has(a) || mine.has(b)).forEach((pair) => pair.forEach((x) => lit.add(x)));
     });
     box.classList.toggle("focus", lit.size > 0);
+    box.querySelectorAll(".doubt-mark").forEach((x) => x.remove());
+    box.querySelectorAll(".lay-node.doubt").forEach((x) => x.classList.remove("doubt"));
+    if (data.lookup && kind === "column" && trace) {
+      const held = new Map(), nodes = [...box.querySelectorAll(".lay-node[data-go]")].filter((n) => !n.classList.contains("take") && !n.classList.contains("fill")), told = mapGoal() ? roadFiles(mapGoal(), open) : null;
+      suspectsOf(trace).top.forEach((x, i) => { const file = fileOf(x.step.id), at = nodes.find((n) => n.dataset.go === x.step.id) || nodes.find((n) => n.dataset.go === file) || told && nodes.find((n) => n.dataset.go === told.heir(file)); if (at) held.set(at, [...(held.get(at) || []), MARKS[i]]); });
+      held.forEach((letters, node) => {
+        node.classList.add("doubt");
+        const face = node.querySelector(".face"), wide = Number(face.getAttribute("width")), low = Number(face.getAttribute("height")), mark = make("g", { class: "doubt-mark" });
+        letters.forEach((c, i) => mark.append(make("circle", { cx: wide - 1 - (letters.length - 1 - i) * 19, cy: low - 1, r: 9.5 }), make("text", { x: wide - 1 - (letters.length - 1 - i) * 19, y: low + 3, "text-anchor": "middle" }, c)));
+        node.append(mark);
+      });
+    }
     let chosen = null;
     // A source written in a box is lit with that box, and the box with it.
     const holder = (node) => node.parentNode.dataset.go;
@@ -2930,12 +3535,13 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
     // Inside the open file an outside table is on the path only when a step of this file reads it there.
     const entry = (at) => [...path].some((x) => { const [a, b] = x.split(">"); return a === resolve(at) && fileOf(b) === open; });
     box.querySelectorAll(".lay-node").forEach((node) => {
-      const at = node.dataset.go, on = at === id;
+      const at = node.dataset.go, on = !!at && at === id;
       if (on && !chosen) chosen = node;
       node.classList.toggle("on", on);
       node.classList.toggle("near", node.classList.contains("open") || !path && node.classList.contains("take") && covers(holder(node)).some((x) => mine.has(x)) || (path && !flow.steps.has(at) && (node.classList.contains("ghost") || node.classList.contains("inside")) ? entry(at) : covers(at).some((x) => lit.has(x)) || flow.models.has(at) && lit.has(resolve(at))));
     });
-    if (chosen && box.dataset.about !== about + id) {
+    if (mapGoal() && (!chosen || id === mapGoal() && !chosen.classList.contains("open"))) { box.scrollTop = 0; box.scrollLeft = 0; }
+    else if (chosen && box.dataset.about !== about + id) {
       const a = (chosen.classList.contains("open") ? chosen.parentNode : chosen).getBoundingClientRect(), b = box.getBoundingClientRect();
       if (a.height > b.height - 40) box.scrollTop += a.top - b.top - 16;
       else if (a.top < b.top + 16 || a.bottom > b.bottom - 16) box.scrollTop += a.top + a.height / 2 - b.top - b.height / 2;
@@ -2949,8 +3555,10 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
     const fold = event.target.closest("[data-fold]"), node = event.target.closest("[data-go]");
     if (!node) return;
     const id = node.dataset.go;
+    if (id === "MORE") { flow.allSources = !flow.allSources; flow.drawn = ""; drawMap(); return; }
     if (flow.models.has(id) && modelOf(id).kind === "TABLE" && flow.view.id === id) return;
-    if (fold || node.classList.contains("open") && flow.view.id === id) return isChapter(id) ? open("file", fileOf(id)) : open("home");
+    if (fold || node.classList.contains("open") && flow.view.id === id) return isChapter(id) ? open("file", fileOf(id)) : banded() ? toOverview() : open("home");
+    flow.held = true;
     openNode(id);
   }
 
@@ -2988,7 +3596,7 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
   function essence(step, onlyRows) {
     const rows = [], add = (label, ...body) => rows.push(h("div", { class: "lay-fact" }, h("dt", {}, label), h("dd", {}, ...body)));
     const from = unique(inputsOf(step).filter((i) => i.join === "FROM").map((i) => short(i.node))), made = newColumns(step);
-    if (!onlyRows || step.arms.length > 1) add(step.arms.length > 1 ? "Gộp dòng của" : "Lấy từ", from.join(", "));
+    if (from.length && (!onlyRows || step.arms.length > 1)) add(step.arms.length > 1 ? "Gộp dòng của" : "Lấy từ", from.join(", "));
     step.arms.forEach((arm) => arm.inputs.filter((i) => i.join !== "FROM").forEach((i) => {
       if (!isJoin(i)) return i.join === "TRƯỚC ĐÓ" ? "" : add(SIDE[i.join], short(i.node));
       const { pairs, rest } = matches(arm, i), text = pairs.slice(0, 3).map(([a, b]) => { const x = named(a, { inputs: arm.inputs.filter((o) => o !== i) }), y = named(b, arm, i.alias); return x === y ? x : x + " = " + y; });
@@ -2999,7 +3607,8 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
     if (dropsTwins(step)) add("Bỏ trùng", "các dòng giống hệt nhau chỉ giữ một");
     if (groupsRows(step)) add("Mỗi dòng là", "một bộ " + names(unique(step.arms.flatMap((a) => keysOf(step, a))), 6));
     if (made.length && !onlyRows) add("Tạo cột", made.slice(0, 6).map((c, i) => [i ? ", " : "", h("code", {}, lower(c.name))]).flat(), made.length > 6 ? h("i", {}, " + " + (made.length - 6) + " cột") : "");
-    if (rows.length === 1 && !onlyRows) add("Làm gì", "chỉ lấy các cột cần dùng, giữ nguyên giá trị");
+    if (step.unread && !onlyRows) add("Làm gì", "tool chưa bung được công thức ở đoạn này, xem code bên phải");
+    else if (rows.length === 1 && from.length && !made.length && !onlyRows && step.verb !== "save") add("Làm gì", "chỉ lấy các cột cần dùng, giữ nguyên giá trị");
     return h("dl", { class: "lay-facts" }, rows);
   }
 
@@ -3022,8 +3631,52 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
   }
 
   const origin = (id, c) => (c.uses.length ? "từ " + names(unique(c.uses.map(([n]) => short(n))), 2) : "không lấy từ cột nào");
+  /* Every place where the value of a column may be worked out: the first formula on each way back, and the tables where there is none. */
+  function originsOf(node, name) {
+    const calcs = [], ends = new Set(), seen = new Set(), walk = (at, column) => {
+      const id = resolve(at), key = id + " " + column, step = flow.steps.get(id);
+      if (seen.has(key)) return;
+      seen.add(key);
+      if (!step) return ends.add(at);
+      const c = step.columns.find((x) => x.name === column) || step.columns.find((x) => x.name === "*");
+      if (!c) return;
+      if (c.how === "calc") return calcs.push({ step, c });
+      c.uses.filter(([, used]) => used !== ROWS).forEach(([to, used]) => walk(to, used === "*" ? column : used));
+    };
+    walk(node, name);
+    return { calcs, ends: [...ends] };
+  }
+  const isNow = (text) => /^(SYSDATE|SYSTIMESTAMP|CURRENT_(DATE|TIMESTAMP)(\(\))?|NOW\(\))$/i.test(text);
+  function inWords(raw, arm, size) {
+    if (isNow(flat(raw))) return "ngày giờ lúc chạy";
+    const calls = { SUM: "tổng ", MAX: "lớn nhất của ", MIN: "nhỏ nhất của ", AVG: "trung bình ", COUNT: "số " }, lookup = flat(raw).match(/^\(SELECT\s+(.+?)\s+FROM\s+([\w.]+)/i);
+    if (lookup && !/,/.test(lookup[1].replace(/\([^()]*\)/g, ""))) return cut(inWords(lookup[1], arm, 60).replace(/ trong nhóm$/, ""), 60) + ", tra ở " + lower(lookup[2].split(".").pop());
+    // The short name of a table is left out, unless two tables have a column of that name.
+    const text = flat(gist(raw, arm)), owners = new Map();
+    (text.match(/\b[A-Za-z]\w{0,2}\.[A-Za-z_]\w*/g) || []).forEach((x) => { const [a, c] = x.split("."); owners.set(c, (owners.get(c) || new Set()).add(a)); });
+    const real = (a) => { const i = arm.inputs.find((x) => (x.alias || "").toLowerCase() === a.toLowerCase()); return i ? short(i.node) : a; };
+    const bare = text.replace(/\b([A-Za-z]\w{0,2})\.([A-Za-z_]\w*)/g, (all, a, c) => (owners.get(c).size > 1 || (text.match(new RegExp("\\b" + c + "\\b", "g")) || []).length > 1 ? c + " của " + real(a) : c));
+    const said = bare.replace(/\b(SUM|MAX|MIN|AVG)\((\w+)\)/gi, (all, name, x) => calls[name.toUpperCase()] + x).replace(/\bCOUNT\(\*\)/gi, "số dòng").replace(/^ROUND\(([^(),]*)\)$/i, "làm tròn ($1)");
+    return cut((/[=()]/.test(said) && said === bare && !formula(raw, arm) && !caseOf(raw) ? "= " : "") + said, size || 74);
+  }
+  const perGroup = (words, step) => (/ trong nhóm$/.test(words) && step.arms.length === 1 && step.arms[0].groupBy.length ? words.replace(/ trong nhóm$/, "") + ", tính riêng theo " + names(keysOf(step, step.arms[0]), 4) : words);
+  const mainOf = (calcs) => calcs.filter((x) => x.step.verb !== "update");
+  /* The formula that answers "how is this made": the one that fills the column, not a repair of single rows afterwards. */
+  function answerOf(trace) {
+    const all = trace.path.filter((p) => p.step && p.column && p.column.how === "calc"), main = mainOf(originsOf(trace.start, trace.column).calcs);
+    return all.find((p) => main.some((x) => x.step === p.step && x.c === p.column)) || all[0];
+  }
+  /* In a few words. Said as a formula only when there is one; a later correction by hand is not the formula. */
+  function madeOf(id, column) {
+    const known = ((tables.get(fileOf(id)) || {}).columns || []).find((x) => x.name === column.name), { calcs, ends } = originsOf(id, column.name);
+    const main = mainOf(calcs), used = main.length ? main : ends.length ? [] : calcs, mended = used === main && main.length < calcs.length;
+    const forms = used.flatMap(({ step, c }) => c.exprs.map((text, i) => [flat(text), step.arms[i] || step.arms[0], step])), different = [...new Map(forms.map((f) => [f[0], f])).values()], fixed = different.every(([text]) => /^('[^']*'|-?[\d.]+)$/.test(text));
+    const from = ends.filter((x) => !/^FILE\./.test(x)).map(short), known1 = !ends.some((x) => /^FILE\./.test(x));
+    const how = different.length > 1 && fixed ? "là một trong: " + names(different.map(([text]) => text.replace(/'/g, "")), 4) : different.length > 1 || different.length && from.length ? "có " + (different.length + (from.length ? 1 : 0)) + " cách tính tuỳ trường hợp" : different.length ? perGroup(inWords(different[0][0], different[0][1]), different[0][2]) : from.length ? "từ bảng " + names(from, 2) : known1 ? "" : "chưa rõ công thức, nằm trong file Python";
+    return how && [known && known.comment ? [known.comment, h("br")] : "", how + (mended || ends.length && calcs.length && !main.length ? ", có chỗ sửa lại sau" : "")].flat();
+  }
   function columnList(id, columns) {
-    const list = h("div", { class: "lay-columns" }), draw = (term) => list.replaceChildren(...columns.filter((c) => c.name.includes(term)).map((c) => h("button", { onclick: () => traceColumn(id, c.name) }, h("code", {}, lower(c.name)), labelOf(id, c.name) && h("small", { class: "plain" }, labelOf(id, c.name)), h("small", {}, modelOf(id).kind === "TABLE" ? typeOf(id, c) : c.how === "calc" ? "có công thức" : origin(id, c)))));
+    const list = h("div", { class: "lay-columns" }), draw = (term) => list.replaceChildren(...columns.filter((c) => c.name.includes(term)).map((c) => h("button", { onclick: () => traceColumn(id, c.name) }, h("code", {}, lower(c.name)), labelOf(id, c.name) && h("small", { class: "plain" }, labelOf(id, c.name)), h("small", {}, modelOf(id).kind === "TABLE" ? (data.lookup && columns.length <= 80 && madeOf(id, c) || typeOf(id, c)) : c.how === "calc" ? "có công thức" : origin(id, c)))));
     draw("");
     return [columns.length > 12 && h("input", { class: "lay-filter", type: "search", placeholder: "Lọc trong " + columns.length + " cột", "aria-label": "Lọc cột", oninput: (event) => draw(event.target.value.trim().toUpperCase()) }), list];
   }
@@ -3052,7 +3705,7 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
         h("button", { class: "lay-step", onclick: () => openNode(id) }, h("span", { class: "no" }, String(i + 1)), h("span", { class: "body told" }, h("b", {}, c.title), h("span", { class: "line" }, c.text)), h("span", { class: "go" }, "\u203a"))); }))),
       guide.result ? block("Kết quả trông như thế này", "số liệu giả", guide.row && h("p", { class: "say" }, guide.row), sample(model.id, guide.result), guide.result.hot.length ? h("div", { class: "lay-legend" }, h("span", { class: "k-twice" }, "dòng bị lặp")) : "") : guide.row ? block("Mỗi dòng kết quả", "", h("p", { class: "say" }, guide.row)) : "",
       guide.notes.length ? block("Dễ nhầm", "", guide.notes.map((n) => h("p", { class: "lay-warn" }, h("b", {}, n.title + ". "), n.text))) : "",
-      block("Đọc từ", "", h("div", { class: "lay-row" }, model.outside.map((x) => pill(x)))),
+      ...[quickRead(model.id)].flat(), block("Đọc từ", "", h("div", { class: "lay-row" }, model.outside.map((x) => pill(x)))),
       readers.length ? block("Kết quả dùng ở", "", h("div", { class: "lay-row" }, readers.map((x) => pill(x)))) : "",
       block(result.columns.length + " cột kết quả", "bấm để xem được tính ra sao", ...columnList(result.id, result.columns))];
   }
@@ -3068,11 +3721,11 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
     const result = resultOf(model), readers = flow.readers.get(model.id) || [], tab = flow.fileTab;
     return [h("div", { class: "lay-head" }, h("h1", {}, model.name),
       h("p", {}, "Đọc từ ", model.outside.map((id) => pill(id)), readers.length ? [" Kết quả dùng ở ", ...readers.slice(0, 6).map((id) => pill(id))] : [" ", tag("result", "Bảng cuối")]),
-      tabs(tab, [["steps", model.steps.length + " bước"], ["columns", result.columns.length + " cột kết quả"]], (key) => { flow.fileTab = key; drawLayers(true); })),
+      tabs(tab, [["steps", model.steps.length + " bước"], ["columns", result.columns.length + " cột kết quả"]], (key) => { flow.fileTab = key; drawLayers(true); })), 
     tab === "steps" ? h("ol", { class: "lay-steps" }, model.steps.map((step, i) => h("li", { class: "role-" + roleFor(step.id) },
       h("button", { class: "lay-step", onclick: () => openNode(step.id) }, h("span", { class: "no" }, String(i + 1)), h("span", { class: "body" }, h("span", { class: "top" }, h("b", {}, step.name), tag(roleFor(step.id))), essence(step),
         risky(step).length ? h("span", { class: "line amber" }, "Có thể nhân dòng ở chỗ ghép " + names(unique(risky(step).map((x) => short(x.node))), 2)) : ""), h("span", { class: "go" }, "\u203a")))))
-      : [h("p", { class: "lay-hint" }, "Bấm một cột để xem nó đi từ bảng nào và được tính ở đâu."), ...columnList(result.id, result.columns)]];
+      : [h("p", { class: "lay-hint" }, "Bấm một cột để xem nó đi từ bảng nào và được tính ở đâu."), ...columnList(result.id, result.columns)], ...[tab === "steps" ? quickRead(model.id) : ""].flat()];
   }
 
   /* A CASE inside a THEN continues in the same table instead of filling one cell with code. */
@@ -3085,7 +3738,7 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
     const texts = unique(c.code || c.exprs), many = texts.length > 1;
     return h("div", { class: "lay-made" }, h("div", { class: "top" }, h("button", { class: "lay-name", title: "Chỉ chỗ này trong SQL", onclick: () => showSql(step, c) }, lower(c.name)), !plain && link("Truy nguồn \u203a", () => traceColumn(step.id, c.name))), labelOf(step.id, c.name) && h("p", { class: "lay-label" }, labelOf(step.id, c.name)), texts.map((text) => {
       const at = (c.code || c.exprs).indexOf(text), arm = step.arms[at] || step.arms[0], expr = c.exprs[at] || text, found = caseOf(expr), rows = found && found.rows, words = found ? found.after : formula(expr, arm);
-      return [c.when ? h("p", { class: "part" }, unique(c.when.filter((x, k) => (c.code || c.exprs)[k] === text)).join("; ")) : many && h("p", { class: "part" }, "Phần " + (at + 1) + ", từ " + short(arm.inputs[0].node)), words && h("p", { class: "say" }, words), / trong nhóm$/.test(words) && arm.groupBy.length > 0 && h("p", { class: "lay-alias" }, "Nhóm là các dòng cùng " + keysOf(step, arm).join(", ")),
+      return [c.when ? h("p", { class: "part" }, unique(c.when.filter((x, k) => (c.code || c.exprs)[k] === text)).join("; ")) : many && h("p", { class: "part" }, "Phần " + (at + 1) + (arm.inputs.length ? ", từ " + short(arm.inputs[0].node) : "")), words && h("p", { class: "say" }, words), / trong nhóm$/.test(words) && arm.groupBy.length > 0 && h("p", { class: "lay-alias" }, "Nhóm là các dòng cùng " + keysOf(step, arm).join(", ")),
         rows ? h("div", {}, h("table", { class: "lay-case" }, h("thead", {}, h("tr", {}, h("th", {}, "Khi"), h("th", {}, "Thì là"))), h("tbody", {}, caseRows(rows, arm))), code(text))
           : !words ? code(text) : simple(flat(expr)) ? "" : code(text),
         aliases(arm, words || rows ? named(expr, arm) : text)];
@@ -3139,7 +3792,7 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
     const easy = () => [
       step.branch ? h("p", { class: "lay-hint" }, "Bước này có if/else của dbt. Phần dưới là nhánh đầu, tức lần chạy hằng ngày (incremental). Nhánh còn lại xem ở cột SQL.") : "",
       ...(many && !minus(step) && step.arms.every((a) => a.inputs.length === 1 && !a.where.length && !a.groupBy.length && !a.distinct && !a.other.length) ? [block("Gộp dòng của", unique(step.arms.slice(1).map((a) => a.operator)).join(", ") + (step.arms.slice(1).every((a) => /ALL/.test(a.operator)) ? ", giữ cả dòng trùng" : ""), h("div", { class: "lay-row" }, step.arms.map((a) => pill(a.inputs[0].node))))] : many ? step.arms.flatMap((arm, i) => [h("h2", { class: "lay-part" }, "Phần " + (i + 1), arm.operator && h("small", {}, setWords(arm.operator))), ...armBlocks(step, arm)]) : armBlocks(step, step.arms[0])),
-      vars.length ? h("p", { class: "lay-hint" }, vars.join(", ") + " là giá trị truyền vào khi chạy dbt.") : "",
+      vars.length ? h("p", { class: "lay-hint" }, vars.join(", ") + " là giá trị truyền vào khi chạy" + (modelOf(step.id).kind ? "." : " dbt.")) : "",
       made.length ? block("Tạo " + made.length + " cột mới", made.length > 6 ? "bấm một cột để tô sáng nó trong SQL" : "", madeList(step, made)) : "",
       kept.length ? block("Giữ nguyên " + kept.length + " cột", "bấm để truy nguồn", h("div", { class: "lay-row tight" }, kept.map((c) => h("button", { class: "lay-key", onclick: () => traceColumn(step.id, c.name) }, lower(c.name), c.how === "rename" && h("small", {}, "tên cũ " + named(c.exprs[0], step.arms[0])))))) : "",
       after.length ? block("Dùng tiếp ở", "", h("div", { class: "lay-row" }, after.map((id) => pill(id)))) : "",
@@ -3182,12 +3835,13 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
     drawSql();
   }
   function drawSql() {
-    const { kind, id } = flow.view, box = el("lay-code"), made = kind === "column" && flow.trace.path.find((p) => p.step && p.column && p.column.how === "calc");
+    const { kind, id } = flow.view, box = el("lay-code"), made = kind === "column" && answerOf(flow.trace);
     const mark = flow.mark || (made ? { step: made.step, lines: columnLines(made.step, made.column), name: made.name } : null);
     const step = mark ? mark.step : kind === "step" ? flow.steps.get(id) : null, told = !mark && kind === "chapter" ? chapterSteps(id) : [], model = step ? modelOf(step.id) : flow.file && kind !== "home" && kind !== "source" ? modelOf(flow.file) : null;
     const shown = model && model.sql;
     el("layers").classList.toggle("no-sql", !shown);
-    el("layers").classList.toggle("reading", kind !== "home");
+    el("layers").classList.toggle("road", !!mapGoal());
+    el("layers").classList.toggle("reading", kind !== "home" && !(data.lookup && !shown));
     if (!shown) return;
     if (box.dataset.file !== model.id) { box.dataset.file = model.id; box.replaceChildren(...sqlLines(model.sql, model.offset || 0)); box.scrollTop = 0; }
     const spans = (step ? [step] : told).flatMap((s) => [...(s.head ? [s.head] : []), [s.line, s.line + s.sql.split("\n").length - 1]]), off = model.offset || 0, from = spans.length ? spans[0][0] : 0, to = spans.length ? spans[spans.length - 1][1] : 0, rows = box.children;
@@ -3206,18 +3860,148 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
 
   function sourcePage(id) {
     const table = tables.get(id), readers = [...flow.steps.values()].filter((s) => inputsOf(s).some((i) => i.node === id));
-    return [h("div", { class: "lay-head" }, tag("source"), h("h1", {}, nodeName(id)), h("p", {}, flow.oracle ? (table ? "Schema " + table.owner + (table.database ? ", database " + table.database : "") + ". " : "") + "Không thấy view hay procedure nào trong thư mục ghi vào bảng này. Dữ liệu có thể được nạp từ chỗ khác." : "Không có file nào trong thư mục tạo ra bảng này, nên chỉ thấy các cột được dùng.")),
-      block("Được đọc ở", "", readers.map((s) => h("div", { class: "lay-row" }, pill(s.id), h("span", { class: "lay-hint" }, "trong " + nodeName(modelOf(s.id).id))))),
-      table ? block(flow.oracle ? "Các cột" : "Cột được dùng", String(table.columns.length), h("div", { class: "lay-row tight" }, table.columns.map((c) => h("code", { class: "lay-key" }, lower(c.name))))) : ""];
+    return [h("div", { class: "lay-head" }, tag("source", data.lookup && "Bảng " + homeOf(id)), h("h1", {}, nodeName(id)), about(id).comment && h("p", {}, about(id).comment + "."), data.lookup ? h("p", {}, "Không thấy code nào trong các thư mục đã đọc ghi vào bảng này. Có thể code đó chưa được tải về máy.") : h("p", {}, flow.oracle ? (table ? "Schema " + table.owner + (table.database ? ", database " + table.database : "") + ". " : "") + "Không thấy view hay procedure nào trong thư mục ghi vào bảng này. Dữ liệu có thể được nạp từ chỗ khác." : "Không có file nào trong thư mục tạo ra bảng này, nên chỉ thấy các cột được dùng.")),
+      data.lookup ? block("Được đọc ở", "bấm để mở", unique(readers.map((s) => modelOf(s.id).id)).map((x) => h("div", { class: "lay-row" }, pill(x), h("span", { class: "lay-hint" }, homeOf(x) + ", " + readers.filter((s) => modelOf(s.id).id === x).length + " chỗ đọc")))) : block("Được đọc ở", "", readers.map((s) => h("div", { class: "lay-row" }, pill(s.id), h("span", { class: "lay-hint" }, "trong " + nodeName(modelOf(s.id).id))))),
+      table && (table.columns.length || !data.lookup) ? block(flow.oracle ? "Các cột" : "Cột được dùng", String(table.columns.length), h("div", { class: "lay-row tight" }, table.columns.map((c) => h("code", { class: "lay-key" }, lower(c.name))))) : "", ...told(id)];
+  }
+
+  /* ---------- where to look first when a number is wrong ---------- */
+
+  const squash = (text) => text.replace(/\s+/g, "").toLowerCase();
+  /* The lines of a step that hold any of these texts. */
+  function linesWith(step, texts) {
+    const lines = step.sql.split("\n").map(squash), at = unique(texts.map((x) => squash(x).split("{")[0].slice(0, 40)).filter((x) => x.length > 5).map((want) => lines.findIndex((line) => line.includes(want))).filter((i) => i >= 0));
+    return at.map((i) => [step.line + i, step.line + i]);
+  }
+  /* A table the reader can ask in the database: its real name is known, not only a name inside a file. */
+  const realTable = (node) => (/^(DBT|FILE)\./.test(node) || flow.steps.has(node) || flow.models.has(node) && modelOf(node).kind !== "TABLE" ? "" : lower(node.replace(/^HADOOP\./, "")));
+  /* Columns of the joined table that the join asks to be equal, and its own fixed conditions. */
+  function joinKeys(i) {
+    const own = new RegExp("^" + (i.alias || "\\w+") + "\\.(\\w+)$", "i"), keys = [], fixed = [];
+    i.on.map(flat).forEach((text) => {
+      const sides = text.split(/\s*(?<![<>!])=\s*/), mine = sides.map((x) => (own.exec(x) || [])[1]);
+      if (sides.length !== 2) return;
+      const k = mine.findIndex(Boolean);
+      if (k < 0) return;
+      if (/^('[^'{}]*'|-?\d+)$/.test(sides[1 - k])) fixed.push(mine[k] + " = " + sides[1 - k]); else keys.push(mine[k]);
+    });
+    return { keys: unique(keys), fixed };
+  }
+  function askTwice(i) {
+    const name = realTable(i.node), { keys, fixed } = joinKeys(i);
+    return name && keys.length ? `-- Có dòng trả về nghĩa là ${name} có nhiều dòng cho một lần ghép, số sẽ bị nhân lên\nSELECT ${keys.join(", ")}, COUNT(*) AS so_dong\nFROM ${name}${fixed.length ? "\nWHERE " + fixed.join(" AND ") : ""}\nGROUP BY ${keys.join(", ")}\nHAVING COUNT(*) > 1` : "";
+  }
+  function askKept(arm, list) {
+    const one = arm.inputs.filter((i) => i.join !== "TRƯỚC ĐÓ"), name = one.length === 1 ? realTable(one[0].node) : "", known = new Set(((tables.get(name && one[0].node) || {}).columns || []).map((c) => c.name));
+    const texts = list.map((x) => flat(x).replace(one[0] && one[0].alias ? new RegExp("(?<![\\w.])" + one[0].alias + "\\.", "gi") : /^$/, "")), words = texts.join(" ").replace(/'[^']*'/g, " ").match(/[A-Za-z_]\w*/g) || [];
+    if (!name || /[{}:]/.test(texts.join(" ")) || words.some((w) => !known.has(w.toUpperCase()) && !/^(IS|NOT|NULL|IN|LIKE|BETWEEN|AND|OR|DATE|TO_DATE|TRUNC|SYSDATE|UPPER|LOWER|NVL)$/i.test(w))) return "";
+    return `-- So hai số để biết bao nhiêu dòng bị bỏ\nSELECT COUNT(*) AS tat_ca,\n       SUM(CASE WHEN ${texts.join(" AND ")} THEN 1 ELSE 0 END) AS duoc_giu\nFROM ${name}`;
+  }
+  const OPPOSITE = [[/(^|_)(last|lst|cuoi)(_|$)/i, /\b\w*_?(first|fst|dau)\w*\s*=/i], [/(^|_)(first|fst|dau)(_|$)/i, /\b\w*_?(last|lst|cuoi)\w*\s*=/i]];
+  /* Columns that differ in one word, such as paid_card, paid_cash and paid_loan, are read from names that differ in the same word.
+     The one that does not is worth a look. Said only when at least two others agree and none disagrees. */
+  function oddOne(step, c) {
+    const from = (x) => { const used = unique(x.uses.map(([, name]) => name).filter((n) => n !== ROWS && n !== "*")); return used.length === 1 ? used[0].toUpperCase() : ""; }, mine = from(c), words = c.name.toUpperCase().split("_");
+    if (!mine) return null;
+    for (const word of words) {
+      if (word.length < 2 || !mine.split("_").includes(word)) continue;
+      const shape = (name, w) => name.split("_").map((x) => (x === w ? "*" : x)).join("_"), like = shape(c.name.toUpperCase(), word), kin = [];
+      step.columns.forEach((x) => {
+        const parts = x.name.toUpperCase().split("_"), other = x === c || parts.length !== words.length ? "" : parts.find((w, i) => w !== words[i]);
+        if (other && shape(x.name.toUpperCase(), other) === like && from(x).split("_").includes(other)) kin.push([x.name, shape(from(x), other), from(x)]);
+      });
+      if (kin.length > 1 && unique(kin.map((k) => k[1])).length === 1 && kin[0][1] !== shape(mine, word)) return { mine, wanted: kin[0][1].replace("*", word), kin };
+    }
+    return null;
+  }
+  /* Every place on the way of a column that can make it too high, too low, empty or simply wrong; the likeliest first.
+     Only what the code shows: whether it really happens is in the data, so each may come with a question to ask there. */
+  function suspectsOf(trace) {
+    const found = [], seen = new Set(), add = (kind, score, step, text, lines, ask, more) => found.push({ kind, score: score + (ask ? 3 : 0), step, text, lines, ask: ask || "", more: more || "", at: found.length });
+    trace.path.forEach((p) => {
+      if (p.step && p.column && p.column.how === "calc") {
+        const code = p.column.exprs.join(" "), wrong = OPPOSITE.some(([name, word], k) => name.test(p.name) && word.test(code) && !OPPOSITE[1 - k][1].test(code) && !OPPOSITE[1 - k][0].test(p.name));
+        if (wrong) add("Nghi viết nhầm", 95, p.step, "tên cột là " + lower(p.name) + " nhưng công thức chọn theo " + /\b\w*(first|fst|dau|last|lst|cuoi)\w*(?=\s*=)/i.exec(code)[0], columnLines(p.step, p.column));
+        const odd = oddOne(p.step, p.column);
+        if (odd) add("Nghi viết nhầm", 93, p.step, "lấy từ " + lower(odd.mine) + ", trong khi " + names(odd.kin.map((k) => lower(k[0])), 2) + " lấy từ " + names(odd.kin.map((k) => lower(k[2])), 2), columnLines(p.step, p.column));
+        if (p.step.verb === "update") add("Sửa lại sau", 90, p.step, "đặt lại giá trị" + (wheresOf(p.step).length ? ", chỉ với dòng có " + p.step.arms[0].where.map((w) => flat(named(w, p.step.arms[0]))).join(" và ").replace(/ IS NOT NULL/gi, " có giá trị").replace(/ IS NULL/gi, " đang trống") : ""), columnLines(p.step, p.column));
+        p.step.arms.forEach((arm) => (arm.repeat || []).filter((r) => code.includes(r.sum)).forEach((r) => add("Thừa", 100, p.step, "cộng số của " + r.of + " trong khi mỗi dòng bị lặp theo " + r.by, columnLines(p.step, p.column))));
+// A left join that finds nothing: empty, or what the formula says for "else", or what a later step puts in its place.
+        if (!/\b(NVL|COALESCE|COUNT)\s*\(/i.test(code)) p.step.arms.forEach((arm) => arm.inputs.filter((i) => /LEFT/.test(i.join) && i.alias && new RegExp("\\b" + i.alias + "\\.", "i").test(code)).forEach((i) => {
+          const other = /\bELSE\b/i.test(code), last = (/\bELSE\s+('[^']*'|-?[\d.]+)\s+END[\s)]*$/i.exec(flat(code)) || [])[1], filled = trace.path.find((q) => q.step && q.column && q !== p && /\b(NVL|COALESCE)\s*\(/i.test(q.column.exprs.join(" ")) && leads(trace, p.node, q.node));
+          if (!other || last) add("Không khớp", 38, p.step, "dòng nào không có trong " + short(i.node) + " thì cột này " + (last ? "nhận giá trị " + last : "để trống") + (filled ? ", rồi được điền giá trị khác ở " + modelOf(filled.node).name : ""), columnLines(p.step, p.column));
+        }));
+      }
+      if (!p.step || seen.has(p.node)) return;
+      seen.add(p.node);
+      const step = p.step, grows = (text) => /\b(SUM|AVG)\s*\(|\bCOUNT\s*\(\s*(?!DISTINCT)/i.test(text), groups = (s) => groupsRows(s) || dropsTwins(s), names1 = trace.reached.get(p.node),
+        later = trace.path.filter((q) => q.step && q.node !== p.node && leads(trace, p.node, q.node)), counts = names1.has(ROWS) || later.some((q) => q.column && q.column.how === "calc" && grows(q.column.exprs.join(" "))),
+        // Doubled rows do no harm when they are brought together again before anything is added up.
+        doubles = groups(step) ? step.columns.some((c) => names1.has(c.name) && c.how === "calc" && grows(c.exprs.join(" "))) : counts || !later.some((q) => groups(q.step)), light = counts ? 0 : -22;
+      if (step.merge && step.merge.twice) add("Thừa", 82, step, "MERGE có thể khớp một dòng nhiều lần", []);
+      step.arms.forEach((arm) => {
+        arm.inputs.filter(isJoin).filter((i) => i.on && i.on.length && i.join !== "MERGE").forEach((i) => {
+          const made = flow.steps.get(resolve(i.node)), table = tables.get(i.node), { keys } = joinKeys(i), lines = linesWith(step, ["join " + i.name, "join " + (i.name || "").split(".").pop(), "'" + i.name + "')", ...i.on]).slice(0, 1);
+          const known = [made && modelOf(made.id).kind !== "TABLE" && made.keys, table && table.primaryKey.length && table.primaryKey, ...((table && table.uniques) || [])].filter((x) => Array.isArray(x) && x.length), once = known.some((list) => list.every((k) => keys.some((x) => x.toUpperCase() === k)));
+          // Grouped by one thing more than the join asks for, and that thing is held fixed nowhere.
+          const told = [...i.on, ...arm.where].join(" "), held = made ? wheresOf(made).filter((w) => /^\s*[\w.]+\s*=\s*('[^']*'|-?\d+)\s*$/.test(w)).join(" ") : "", loose = made && modelOf(made.id).kind !== "TABLE" && made.keys && !once ? made.keys.map((k) => k.split(".").pop()).filter((k) => !new RegExp("\\b" + k.replace(/\W/g, "\\$&") + "\\b", "i").test(told + " " + held)) : [];
+          const back = i.extra.length || loose.length ? undone(step) : "";
+          if (!doubles) { /* nothing to say */ } else if (i.extra.length) add("Thừa", (back ? 36 : 80) + light, step, "một lần ghép có thể khớp nhiều dòng " + short(i.node), lines, askTwice(i), back);
+          else if (loose.length) add("Thừa", (back ? 36 : 78) + light, step, short(i.node) + " tách thêm theo " + names(loose.map(lower), 2) + " mà điều kiện ghép không nhắc tới, nên dòng có thể bị nhân lên", lines, "", back);
+          else if (!once && (!made || modelOf(made.id).kind === "TABLE" || !made.keys)) add("Thừa", (realTable(i.node) ? 56 : 44) + light, step, "nếu " + short(i.node) + " có 2 dòng cho một " + (keys.length ? names(keys.map(lower), 3) : "lần ghép") + " thì dòng bị nhân lên", lines, askTwice(i));
+          if (!/LEFT|FULL|CROSS/.test(i.join)) add("Thiếu", 57, step, "bỏ những dòng không có trong " + short(i.node), lines);
+        });
+        const here = new Set(arm.inputs.map((i) => (i.alias || "").toLowerCase())), outer = (w) => (w.replace(/'[^']*'/g, "").match(/\b[A-Za-z_]\w*(?=\.\w)/g) || []).some((a) => !here.has(a.toLowerCase())), gone = step.verb === "delete";
+        const list = step.verb === "update" ? [] : arm.where.filter((w) => !/^\s*1\s*=\s*1\s*$/.test(w) && !(here.size && outer(w))), one = list.length === 1 && firstOnly(list[0], arm);
+        if (list.length) {
+          const said = explainAll(list.map((w) => w.replace(/^\s*1\s*=\s*1\s+AND\s+/i, ""))).map((o) => (o.said ? named(o.said[0], arm) + " " + named(o.said[1], arm) : cut(named(flat(o.raw), arm), 60)));
+          add("Thiếu", (gone ? 33 : one ? 34 : list.every((w) => /[<>]|BETWEEN/i.test(w) && !/<>/.test(w)) ? 45 : list.every((w) => /IS NOT NULL\s*$/i.test(w)) ? 42 : 52) + (counts ? 0 : -8), step, one ? "mỗi nhóm chỉ giữ một dòng, " + flat(list[0]).replace(/^\w+\./, "") : (gone ? "xoá dòng có " : "chỉ giữ dòng có ") + said.slice(0, 2).join("; ") + (said.length > 2 ? "; và " + (said.length - 2) + " điều kiện nữa" : ""), linesWith(step, list), gone ? "" : askKept(arm, list));
+        }
+      });
+    });
+    const all = [...new Map(found.sort((a, b) => b.score - a.score || a.at - b.at).map((x) => [x.kind + x.step.id + x.text, x]).reverse()).values()].reverse(), top = [];
+    // One of each kind first: too many rows, too few and a later repair are found in different places.
+    all.forEach((x) => { if (top.length < 3 && x.score >= 30 && !top.some((y) => y.kind === x.kind)) top.push(x); });
+    all.forEach((x) => { if (top.length < 3 && x.score >= 40 && !top.includes(x)) top.push(x); });
+    top.sort((a, b) => b.score - a.score);
+    return { top, rest: all.filter((x) => !top.includes(x)) };
+  }
+  const MARKS = "ABC";
+  function suspectRow(x, i) {
+    const off = modelOf(x.step.id).offset || 0, line = (x.lines[0] || [x.step.line])[0] + off;
+    const row = h("li", { class: "lay-doubt" }, h("button", { class: "go", "aria-label": "Xem chỗ này trong code", onclick: () => { flow.mark = { step: x.step, lines: x.lines, name: x.kind }; drawSql(); document.querySelectorAll(".lay-doubt").forEach((n) => n.classList.toggle("on", n === row)); } },
+      i >= 0 ? h("span", { class: "dot" }, MARKS[i]) : "", h("span", {}, h("b", {}, x.kind + ": "), x.text + ".", x.more ? " " + x.more : "", h("small", {}, modelOf(x.step.id).name + ", dòng " + line))),
+      x.ask ? h("button", { class: "lay-turn ask", title: x.ask, onclick: () => copy(x.ask, "Đã chép câu kiểm. Dán vào " + (/^file|^DBT/.test(x.step.id) ? "Jupyter hoặc nơi chạy Hadoop" : "SQL Developer") + " để chạy") }, "Chép câu kiểm") : "");
+    return row;
+  }
+  function doubtBlock({ top, rest }) {
+    if (!top.length) return "";
+    return h("section", { class: "lay-doubts" }, h("h2", {}, "Số bị lệch? Kiểm " + (top.length > 1 ? top.length + " chỗ này" : "chỗ này") + " trước"), h("ol", {}, top.map(suspectRow)),
+      rest.length ? h("details", {}, h("summary", {}, "Còn " + rest.length + " chỗ nữa trên đường đi"), h("ol", {}, rest.map((x) => suspectRow(x, -1)))) : "");
   }
 
   function tracePage() {
+    const suspects = data.lookup ? suspectsOf(flow.trace) : null;
     const trace = flow.trace, ends = unique(trace.path.filter((p) => !p.step).map((p) => p.node)), byNode = new Map(), out = [], rows = trace.path.some((p) => p.name === ROWS);
-    const made = trace.path.find((p) => p.step && p.column && p.column.how === "calc"), doubts = unique(trace.path.filter((p) => p.step && risky(p.step).length && (p.name === ROWS || adds(trace, p.node))).map((p) => p.step));
+    const made = answerOf(trace), doubts = unique(trace.path.filter((p) => p.step && risky(p.step).length && (p.name === ROWS || adds(trace, p.node))).map((p) => p.step));
     const repeats = trace.path.filter((p) => p.step && p.column).flatMap((p) => p.step.arms.flatMap((a) => (a.repeat || []).filter((r) => p.column.exprs.join(" ").includes(r.sum)).map((r) => [p.step, r])));
     trace.path.filter((p) => p.step).forEach((p) => byNode.set(p.node, [...(byNode.get(p.node) || []), p]));
+    const others = made ? originsOf(trace.start, trace.column).calcs.filter((x) => x.step !== made.step) : [];
+    const unclear = [...new Map(trace.path.filter((p) => p.step && p.column && p.column.unsure).flatMap((p) => p.column.unsure.map(([name, nodes]) => [name + nodes.join(), [name, nodes, p.node]]))).values()];
+    // Every formula on the way, oldest first; repairs of single rows come last.
+    const chain = data.lookup ? [...trace.path].reverse().filter((p) => p.step && p.name !== ROWS && p.column && p.column.how === "calc") : [], told = [...chain.filter((p) => p.step.verb !== "update"), ...chain.filter((p) => p.step.verb === "update")];
+    const saying = (p) => {
+      const forms = [...new Map(p.column.exprs.map((x, i) => [flat(x), p.step.arms[i] || p.step.arms[0]])).entries()], arm = p.step.arms[0], fix = p.step.verb === "update", only = fix ? arm.where.map((w) => flat(named(w, arm))).join(" và ").replace(/ IS NOT NULL/gi, " có giá trị").replace(/ IS NULL/gi, " đang trống") : "";
+      return [fix ? h("b", {}, "Sửa lại sau đó: ") : "", forms.length > 1 ? "có " + forms.length + " cách tính tuỳ trường hợp" : perGroup(inWords(forms[0][0], forms[0][1], 110), p.step).replace(/^Luôn bằng /, fix ? "đặt thành " : "$&"), fix ? (only ? [", chỉ với dòng có ", h("code", {}, only)] : ", trên mọi dòng") : "", h("br"), h("span", { class: "from" }, p.name === trace.column ? "" : "cột " + lower(p.name) + ", "), h("span", { class: "from" }, link(modelOf(p.node).name, () => openNode(p.node)), " (" + homeOf(modelOf(p.node).id) + ")")].flat();
+    };
+    const steps = told.length > 1 ? block("Cách tính, từ gốc tới kết quả", "", h("ol", { class: "lay-quick" }, told.slice(0, 9).map((p, i) => h("li", {}, h("span", { class: "dot role-" + roleFor(modelOf(p.node).id) }, p.step.verb === "update" ? "✎" : String(i + 1)), h("span", {}, ...saying(p)))), told.length > 9 ? h("li", {}, h("span", { class: "dot plain" }, "…"), h("span", {}, "Còn " + (told.length - 9) + " bước nữa, xem đường đi đầy đủ bên dưới.")) : ""), h("p", { class: "lay-hint" }, "Chỗ chỉ chép nguyên giá trị không kể ở đây, đường đi đầy đủ ở bên dưới.")) : "";
+    const plain0 = told.filter((p) => p.step.verb !== "update"), fixed = told.length - plain0.length, own = plain0.findIndex((p) => p.name === trace.column), plain = own > 0 ? plain0.slice(own) : plain0, first = plain[0], roots = ends.filter((x) => !/^FILE\./.test(x));
+    const gist = data.lookup && first && unique(first.column.exprs.map(flat)).length > 1 ? h("p", { class: "lay-gist" }, h("b", {}, "Tóm lại: "), "có " + unique(first.column.exprs.map(flat)).length + " cách tính tuỳ trường hợp", roots.length ? ", dữ liệu gốc ở " + names(roots.map(short), 3) : "", fixed ? ", sau đó có " + fixed + " chỗ sửa lại một số dòng" : "", ".") : first && (data.lookup || told.length > 1) && unique(first.column.exprs.map(flat)).length === 1 ? h("p", { class: "lay-gist" }, h("b", {}, "Tóm lại: "), plain.length > 1 ? "bắt đầu từ " : "", h("b", {}, (x => (data.lookup && x[0] === "=" ? "công thức riêng, đang tô bên phần code" : x[0].toLowerCase() + x.slice(1)))(perGroup(inWords(first.column.exprs[0], first.step.arms[0], 110), first.step))), roots.length ? ", dữ liệu gốc ở " + names(roots.map(short), 3) : "", ". ", [plain.length > 1 && "Sau đó qua " + (plain.length - 1) + " bước tính nữa", fixed && (plain.length > 1 ? "rồi có " : "Sau đó có ") + fixed + " chỗ sửa lại một số dòng."].filter(Boolean).join(", ").replace(/([^.])$/, "$1.")) : data.lookup && !told.length && roots.length && !ends.some((x) => /^FILE\./.test(x)) ? h("p", { class: "lay-gist" }, h("b", {}, "Tóm lại: "), "lấy nguyên từ " + names(roots.map(short), 3) + ", không qua công thức nào.") : "";
+    // A step that only hands a value on may still drop rows: that is where a number goes wrong unseen.
+    const kept = data.lookup ? [...new Map(trace.path.filter((p) => p.step).map((p) => [p.node, p.step])).values()].map((s) => [s, unique(s.arms.flatMap((a) => [...a.where, ...a.inputs.filter((i) => i.on && i.on.length && !/LEFT|FULL/.test(i.join)).map((i) => "ghép " + i.name + ": " + i.on.join(" và "))]).map(flat)).filter((x) => x !== "1=1" && x !== "1 = 1")]).filter(([, list]) => list.length) : [];
+    const filters = kept.length ? h("details", { class: "lay-deep lay-kept", open: false }, h("summary", {}, "Dòng nào được tính? " + kept.reduce((n, [, list]) => n + list.length, 0) + " điều kiện lọc trên đường đi"), ...kept.map(([s, list]) => h("div", { class: "lay-kept-step" }, link(short(s.id), () => openNode(s.id)), h("span", { class: "lay-hint" }, "  trong " + modelOf(s.id).name), h("ul", {}, list.map((x) => h("li", {}, h("code", {}, x))))))) : "";
     let file = null, passed = [], list = null;
-    const flush = () => { if (passed.length) list.append(h("li", { class: "pass" }, "Đi qua, giữ nguyên: ", passed.map((id) => link(short(id), () => openNode(id))))); passed = []; };
+    const flush = () => { if (passed.length) list.append(h("li", { class: "pass" }, "Đi qua, giữ nguyên: ", data.lookup ? [...new Map(passed.map((id) => [short(id).replace(/ sau bước \d+$/, ""), id])).entries()].map(([name, id], i) => [i ? " \u2190 " : "", link(name, () => openNode(id))]).flat() : passed.map((id) => link(short(id), () => openNode(id))))); passed = []; };
     byNode.forEach((items, id) => {
       const model = modelOf(id), step = flow.steps.get(id), shown = items.filter(matters), counts = shown.some((p) => p.name === ROWS);
       if (model.kind === "TABLE") return list ? passed.push(id) : (out.push(list = h("ol", { class: "lay-path" })), passed.push(id));
@@ -3237,15 +4021,17 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
     });
     if (list) flush();
     return [h("div", { class: "lay-head" }, h("span", { class: "count" }, "Truy nguồn cột"), h("h1", {}, columnText(trace.column)),
-      h("p", {}, "Cột của ", pill(modelOf(trace.start).id), ends.length ? [" Lấy từ ", ...ends.map((id) => pill(id))] : "")),
-    h("div", { class: "lay-answer" }, made ? [h("p", { class: "part" }, "Được tính ở"), h("div", { class: "lay-row" }, stepPill(made.node, modelOf(made.node).name)), formulaCard(made.step, made.column, true)] : h("p", {}, ends.length ? "Cột này lấy nguyên từ bảng nguồn, không qua công thức nào." : "Không thấy chỗ nào trong thư mục ghi giá trị cho cột này.")),
-    repeats.length ? repeats.map(([step, r]) => repeatWarn(r, step)) : "", doubts.length ? h("div", { class: "lay-warn" }, h("b", {}, "Chỗ cần kiểm nếu số này bị lệch: "), "các bước sau ghép bảng mà có thể nhân dòng.", h("ul", {}, doubts.map((step) => h("li", {}, link(short(step.id), () => openNode(step.id)), " trong " + modelOf(step.id).name + ", ghép " + names(risky(step).map((i) => short(i.node)), 3) + ". " + undone(step))))) : "",
-    h("h2", { class: "lay-part" }, "Đường đi đầy đủ", h("small", {}, "từ kết quả ngược về bảng nguồn" + (rows ? ". Cột này có đếm dòng nên kèm cả các bước thêm bớt dòng" : ""))), ...out,
+      h("p", {}, "Cột của ", pill(modelOf(trace.start).id), ends.length && !gist ? [" Lấy từ ", ...ends.map((id) => pill(id))] : "")),
+    unclear.length ? h("div", { class: "lay-warn" }, h("b", {}, "Chưa rõ cột thuộc bảng nào. "), "Code không ghi tên bảng trước cột, nên tool không đoán.", h("ul", {}, unclear.slice(0, 6).map(([name, nodes, at]) => h("li", {}, h("code", {}, lower(name)), nodes.length ? [" có thể ở ", ...nodes.map((x, i) => [i ? " hoặc " : "", link(short(x), () => openNode(x))]).flat()] : " không thấy trong bảng nào", ", trong " + modelOf(at).name))), "Xuất thêm columns.csv (câu 01_columns.sql) thì tool tự xác định được.") : "",
+    gist, suspects ? doubtBlock(suspects) : "", steps, h("div", { class: "lay-answer" }, made ? [h("p", { class: "part" }, steps ? (data.lookup ? (fixed ? "Bước tính sau cùng, trước chỗ sửa lại" : "Bước tính sau cùng") : "Bước gần kết quả nhất") : "Được tính ở"), h("div", { class: "lay-row" }, stepPill(made.node, modelOf(made.node).name)), formulaCard(made.step, made.column, true), others.length ? h("p", { class: "lay-hint others" }, "Ngoài ra cột này còn được " + (others.every((x) => x.step.verb === "update") ? "sửa" : "tính") + " ở: ", others.slice(0, 5).map((x, i) => [i ? ", " : "", link(modelOf(x.step.id).name + ", bước " + numberOf(x.step), () => openNode(x.step.id))]).flat(), ".") : ""] : unclear.length && !ends.length ? ""  : gist ? "" : h("p", {}, ends.some((x) => /^FILE\./.test(x)) ? "Chưa rõ công thức. Cột này đi qua " + names(ends.filter((x) => /^FILE\./.test(x)).map(short), 3) + " trong file Python, phần tính ở đó tool không đọc được. Hãy xem code." : ends.length ? "Cột này lấy nguyên từ bảng nguồn, không qua công thức nào." : "Không thấy chỗ nào trong thư mục ghi giá trị cho cột này.")),
+    filters,
+    !suspects && repeats.length ? repeats.map(([step, r]) => repeatWarn(r, step)) : "", !suspects && doubts.length ? h("div", { class: "lay-warn" }, h("b", {}, "Chỗ cần kiểm nếu số này bị lệch: "), "các bước sau ghép bảng mà có thể nhân dòng.", h("ul", {}, doubts.map((step) => h("li", {}, link(short(step.id), () => openNode(step.id)), " trong " + modelOf(step.id).name + ", ghép " + names(risky(step).map((i) => short(i.node)), 3) + ". " + undone(step))))) : "",
+    h("h2", { class: "lay-part" }, "Đường đi đầy đủ", h("small", {}, "từ kết quả ngược về bảng nguồn" + (rows ? (data.lookup ? ". Cột này là số đếm, nên có cả những bước làm tăng giảm số dòng" : ". Cột này có đếm dòng nên kèm cả các bước thêm bớt dòng") : ""))), ...out,
     ends.length ? [h("h2", { class: "lay-part" }, "Bảng nguồn"), ...ends.map((id) => h("div", { class: "lay-row" }, pill(id), h("span", { class: "lay-hint" }, names([...trace.reached.get(id)].filter((c) => c !== ROWS).map((c) => "cột " + lower(c)), 6) || "chỉ dùng số dòng")))] : ""];
   }
 
   function drawLayers(top) {
-    const { kind, id } = flow.view, read = el("lay-read"), bar = [h("button", { class: "lay-turn", disabled: kind === "home", onclick: goBack }, "\u2039 Quay lại"), link("Toàn cảnh", () => open("home"))];
+    const { kind, id } = flow.view, read = el("lay-read"), bar = [h("button", { class: "lay-turn", disabled: kind === "home", onclick: goBack }, "\u2039 Quay lại"), link(banded() ? "Trang chủ" : "Toàn cảnh", () => open("home"))];
     const choose = (label, now, list, act) => h("select", { "aria-label": label, onchange: (event) => act(event.target.value) }, list.map(([value, text]) => h("option", { value, selected: value === now }, text)));
     const sep = () => h("i", {}, "\u203a");
     if (kind !== "home" && flow.file) {
@@ -3255,10 +4041,13 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
     }
     if (kind === "source") bar.push(sep(), h("span", {}, nodeName(id)));
     if (kind === "column") bar.push(sep(), h("span", {}, "cột " + columnText(flow.view.column)));
+    if (data.lookup && !isStart() && ["file", "source"].includes(kind)) bar.push(forAI(id));
+    if (data.lookup && kind === "column" && flow.trace) bar.push(forAI(modelOf(flow.trace.start).id + "." + flow.trace.column));
+    if (data.lookup && flow.models.size && !isStart()) bar.push(h("button", { class: "lay-turn save" + (bar.some((x) => x.classList && x.classList.contains("ai")) ? "" : " ai"), title: "Lưu sơ đồ thành file PNG để gửi hoặc dán vào tài liệu", onclick: saveMap }, "Lưu hình"));
     el("lay-crumb").replaceChildren(...bar);
-    const page = kind === "file" ? filePage(flow.models.get(id)) : kind === "step" ? stepPage(flow.steps.get(id)) : kind === "chapter" ? chapterPage(id) : kind === "source" ? sourcePage(id) : kind === "column" ? tracePage() : flow.oracle ? oracleHome() : homePage();
+    const page = isStart() ? startPage() : isAnswer() ? answerPage(id) : (kind === "file" ? filePage(flow.models.get(id)) : kind === "step" ? stepPage(flow.steps.get(id)) : kind === "chapter" ? chapterPage(id) : kind === "source" ? sourcePage(id) : kind === "column" ? tracePage() : flow.oracle && !(data.lookup && flow.models.size && [...flow.models.values()].every((m) => !m.kind)) ? oracleHome() : homePage());
     el("lay-page").replaceChildren(...page.flat(3).filter(Boolean));
-    if (top) read.scrollTop = 0;
+    if (top) read.scrollTop = el("layers").scrollTop = 0;
     drawSql();
     drawMap();
   }
@@ -3266,6 +4055,8 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
 
   /* ---------- one search box: files, steps, columns, source tables ---------- */
 
+  /* The same column stands in many places: first the table in question, then real tables, then what only passes it on. */
+  const nearness = (id) => { const m = modelOf(id), name = m.name.toLowerCase(); return id === (flow.goal || nearGoal()) ? 0 : /(^|_)(tmp|temp|stg|int)_/.test(name) ? 3 : m.kind === "TABLE" || !m.kind ? 1 : /VIEW/.test(m.kind) ? 2 : 4; };
   function searchIndex() {
     if (flow.index) return flow.index;
     const list = [], ends = new Set(flow.order.filter((id) => !flow.readers.has(id)));
@@ -3274,7 +4065,7 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
       const model = flow.models.get(id);
       if (["PROCEDURE", "TRIGGER", "FUNCTION"].includes(model.kind)) return;
       const taken = new Set(resultOf(model).columns.map((c) => c.name));
-      resultOf(model).columns.filter((c) => c.name !== "*").forEach((c) => list.push({ name: lower(c.name), role: "calc", kind: "cột của " + (model.kind ? kindOf(model) + " " : "") + model.name, rank: ends.has(id) ? 0 : 2, go: () => traceColumn(model.result, c.name) }));
+      resultOf(model).columns.filter((c) => c.name !== "*").forEach((c) => list.push({ name: lower(c.name), role: "calc", kind: "cột của " + (model.kind ? kindOf(model) + " " : "") + model.name, rank: ends.has(id) ? 0 : 2, near: nearness(id), full: lower(short(id) + "." + c.name), go: () => traceColumn(model.result, c.name) }));
       if (model.guide) model.guide.chapters.forEach((c, i) => list.push({ name: c.title, role: "chapter", kind: "chặng " + (i + 1) + " của " + model.name, rank: 1, go: () => openNode(model.id + "#@" + i) }));
       model.steps.forEach((step) => {
         if (model.kind !== "TABLE" && !/^(truy vấn con|kết quả)/.test(step.name)) list.push({ name: step.name, role: roleOf(step), kind: "bước trong " + model.name, rank: 1, go: () => open("step", step.id) });
@@ -3289,10 +4080,17 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
   function drawHits() {
     const term = el("search").value.trim().toLowerCase(), box = el("search-list");
     const score = (x) => (x.name === term ? 0 : title(x.name).startsWith(term) || x.name.startsWith(term) ? 10 : 20) + x.rank;
-    hits = !layered() || !term ? [] : searchIndex().filter((x) => x.name.toLowerCase().includes(term)).sort((a, b) => score(a) - score(b)).slice(0, 30);
+    hits = !layered() || !term ? [] : searchIndex().filter((x) => x.name.toLowerCase().includes(term) || /\w\.\w/.test(term) && x.full && x.full.includes(term)).sort((a, b) => score(a) - score(b)).slice(0, 30);
+    if (data.lookup && term) {
+      if (flow.asked !== term) { flow.asked = term; clearTimeout(flow.later); flow.later = setTimeout(async () => { try { const got = await (await fetch("/api/search?" + new URLSearchParams({ q: term }))).json(); if (flow.asked === term) { flow.far = got; flow.farFor = term; drawHits(); } } catch { toast("Oragraph đã tắt. Mở lại bằng lệnh lookup.", true); } }, 90); }
+      const far = flow.farFor === term ? flow.far : [], found = far.map((x) => ({ name: lower(x.name), role: x.type === "table" ? "table" : LANE[homeOfLine(x)], home: homeOfLine(x), group: x.type === "table" ? "Bảng" : "Proc, view, file code", kind: x.note || lineWords(x), go: () => jump(x.id, x.open) }));
+      const inside = hits.filter((x) => /^cột|^chặng/.test(x.kind)).sort((a, b) => (a.near ?? 9) - (b.near ?? 9)).slice(0, 8).map((x) => ({ ...x, group: "Cột ở trang đang mở" }));
+      hits = [...new Set(found.map((x) => x.group))].flatMap((g) => found.filter((x) => x.group === g).slice(0, 12)).concat(inside);
+      if (!hits.length && flow.farFor !== term) { box.hidden = false; box.replaceChildren(h("p", {}, "Đang tìm…")); return; }
+    }
     picked = 0;
     box.hidden = !layered() || !term;
-    box.replaceChildren(...(hits.length ? hits.map((x, i) => h("button", { class: "role-" + x.role + (i ? "" : " on"), onmousedown: (event) => event.preventDefault(), onclick: () => pickHit(i) }, svgIcon(x.role), h("span", {}, h("b", {}, x.name), h("small", {}, x.kind)))) : [h("p", {}, "Không thấy tên này.")]));
+    box.replaceChildren(...(hits.length ? hits.flatMap((x, i) => [x.group && (!i || hits[i - 1].group !== x.group) ? h("h4", {}, x.group + (hits.filter((o) => o.group === x.group).length === 12 ? ", 12 kết quả đầu, gõ thêm để lọc" : "")) : "", h("button", { class: "role-" + x.role + (i ? "" : " on"), onmousedown: (event) => event.preventDefault(), onclick: () => pickHit(i) }, svgIcon(x.role), h("span", {}, h("b", {}, x.name), h("small", {}, x.kind)), x.home ? badge(x.home) : "")]).filter(Boolean) : [h("p", {}, data.lookup ? "Không thấy tên này trong code đã đọc. Thử gõ ngắn hơn, hoặc code đó chưa tải về máy." : "Không thấy tên này.")]));
   }
   function pickHit(i) {
     if (!hits[i]) return;
@@ -3304,7 +4102,7 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
   }
   function moveHit(by) {
     picked = Math.max(0, Math.min(hits.length - 1, picked + by));
-    [...el("search-list").children].forEach((node, i) => { node.classList.toggle("on", i === picked); if (i === picked) node.scrollIntoView({ block: "nearest" }); });
+    [...el("search-list").querySelectorAll("button")].forEach((node, i) => { node.classList.toggle("on", i === picked); if (i === picked) node.scrollIntoView({ block: "nearest" }); });
   }
 
   /* ---------- SQL text ---------- */
@@ -3531,7 +4329,11 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
   el("lay-hide").addEventListener("click", () => canvasOpen(false));
   el("lay-map").addEventListener("click", mapPick);
   el("lay-map").addEventListener("keydown", (event) => { if (event.key === "Enter") mapPick(event); });
-  el("import-top").addEventListener("click", () => el("import-btn").click());
+  el("import-top").addEventListener("click", async () => {
+    if (!data.lookup) return el("import-btn").click();
+    toast("Đang đọc lại code…");
+    try { const res = await fetch("/api/reload", { method: "POST" }); if (!res.ok) throw new Error((await res.json()).error); location.reload(); } catch (error) { toast(error.message, true); }
+  });
   el("column").addEventListener("input", () => { drawNodes(); renderInspector(); });
   el("database").addEventListener("change", () => { state.picked = suggest(); visualize(); });
   const drawTables = () => { state.mode = "tables"; visualize(); };
@@ -3619,16 +4421,26 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
     return new XMLSerializer().serializeToString(clone);
   }
 
-  function exportPng() {
+  /* The picture as a file, with the colours that are on the screen. */
+  function saveMap() {
+    const shown = el("lay-map").querySelector("svg");
+    if (!shown) return;
+    const clone = shown.cloneNode(true), css = document.querySelector("style").textContent, computed = getComputedStyle(document.documentElement), { width, height, x, y } = shown.viewBox.baseVal;
+    const vars = unique(css.match(/--[\w-]+(?=:)/g)).map((name) => name + ":" + computed.getPropertyValue(name)).join(";");
+    Object.entries({ xmlns: SVG_NS, width, height, class: "lookup lay-map", style: vars + ";font-family:var(--sans)" }).forEach(([name, value]) => clone.setAttribute(name, value));
+    clone.prepend(make("style", {}, css), document.querySelector("#lay-arrow").parentNode.cloneNode(true), make("rect", { x, y, width, height, fill: "var(--panel-2)" }));
+    exportPng(new XMLSerializer().serializeToString(clone), "so-do-" + (flow.view.kind === "home" ? "toan-canh" : nodeName(flow.view.id)).replace(/[^\w.-]+/g, "_") + ".png");
+  }
+  function exportPng(text, name) {
     const image = new Image();
-    const url = URL.createObjectURL(new Blob([serializeSvg()], { type: "image/svg+xml;charset=utf-8" }));
+    const url = URL.createObjectURL(new Blob([typeof text === "string" ? text : serializeSvg()], { type: "image/svg+xml;charset=utf-8" }));
     image.onload = () => {
       const canvas = document.createElement("canvas"), scale = Math.min(2, 8000 / Math.max(image.width, image.height));
       canvas.width = image.width * scale;
       canvas.height = image.height * scale;
       canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
       URL.revokeObjectURL(url);
-      canvas.toBlob((blob) => download(blob, "schema.png"));
+      canvas.toBlob((blob) => download(blob, name || "schema.png"));
     };
     image.onerror = () => { URL.revokeObjectURL(url); toast("Không tạo được PNG, thử SVG", true); };
     image.src = url;
@@ -3657,6 +4469,13 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
 
   load(JSON.parse(el("data").textContent));
   booted = true;
+  if (data.lookup) {
+    el("import-top").textContent = "Đọc lại code";
+    el("import-top").title = "Bấm khi vừa tải code mới về các thư mục";
+    document.title = "Tra cứu | Oragraph";
+    document.querySelector(".wordmark").parentNode.addEventListener("click", () => { location.href = "/"; });
+  }
+  if (data.lookup && data.lookup.missing) toast(data.lookup.missing, true);
   let resizing = null, lastWidth = window.innerWidth;
   window.addEventListener("resize", () => {
     clearTimeout(resizing);

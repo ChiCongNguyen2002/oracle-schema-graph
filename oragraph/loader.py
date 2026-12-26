@@ -26,13 +26,18 @@ def read_text(path: Path) -> str:
     encodings = ["utf-16"] if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else ["utf-8-sig", "cp1258", "latin-1"]
     for encoding in encodings:
         try:
-            return raw.decode(encoding)
+            return raw.decode(encoding).replace("\r\n", "\n").replace("\r", "\n")  # files saved on Windows
         except UnicodeDecodeError:
             continue
     raise InputError(f"Không đọc được bảng mã của file {path}")
 
 
 def read_csv(path: Path, required: list[str]) -> list[dict[str, str]]:
+    return list(csv_rows(path, required))
+
+
+def csv_rows(path: Path, required: list[str]):
+    """One row at a time: the code of a whole schema is a very long file."""
     text = read_text(path)
     csv.field_size_limit(2**31 - 1)
     header = text.lstrip().split("\n", 1)[0]
@@ -42,14 +47,12 @@ def read_csv(path: Path, required: list[str]) -> list[dict[str, str]]:
     missing = [n for n in required if n not in names]
     if missing:
         raise InputError(f"{path.name} thiếu cột: {', '.join(missing)}. Đang có: {', '.join(names) or '(trống)'}")
-    rows = []
     for number, values in enumerate(reader, 2):
         if not any(v.strip() for v in values):
             continue
         if len(values) != len(names):
             raise InputError(f"{path.name}, bản ghi {number}: có {len(values)} ô, cần {len(names)}")
-        rows.append(dict(zip(names, values)))
-    return rows
+        yield dict(zip(names, values))
 
 
 def load_columns(path: Path, schema: Schema) -> None:
@@ -97,7 +100,7 @@ def load_views(path: Path, schema: Schema) -> int:
 
 def load_source(path: Path, schema: Schema) -> None:
     parts: dict[tuple, list[tuple[float, str]]] = defaultdict(list)
-    for row in read_csv(path, ["OWNER", "NAME", "TYPE", "LINE", "TEXT"]):
+    for row in csv_rows(path, ["OWNER", "NAME", "TYPE", "LINE", "TEXT"]):
         parts[row["OWNER"].strip(), row["TYPE"].strip(), row["NAME"].strip()].append((float(row["LINE"]), row["TEXT"]))
     for (owner, kind, name), lines in parts.items():
         text = "\n".join(t.rstrip("\r\n") for _, t in sorted(lines, key=lambda x: x[0]))
