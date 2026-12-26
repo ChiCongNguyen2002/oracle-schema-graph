@@ -23,7 +23,7 @@ Một con số thường đi qua nhiều nơi: Hadoop, dbt trên GitLab, noteboo
 
 Tool chỉ đọc file trên máy bạn. **Không kết nối database, không gửi gì ra ngoài.**
 
-> **English:** Oragraph traces a number across Hadoop, dbt, Spark notebooks and Oracle PL/SQL, and draws the path next to the SQL. It runs locally, with no database connection and no dependencies. The interface and docs are in Vietnamese.
+> **English:** Oragraph traces a number across Hadoop, dbt, pandas and Spark notebooks, and Oracle PL/SQL, and draws the path next to the SQL. It runs locally, with no database connection and no dependencies. The interface and docs are in Vietnamese.
 
 ## Chạy thử
 
@@ -86,6 +86,14 @@ Trong ví dụ này có hai bảng cùng có `tinh_thanh`. Bảng `tb_khach` m�
 
 Muốn tool biết đủ cột và khoá thì xuất thêm `columns.csv` và `keys.csv` ở mục dưới. Tool chỉ gợi ý, không tự sửa code.
 
+### Số được tính bằng Python thì sao?
+
+Cũng bấm vào như SQL. Tool đọc được công thức viết bằng pandas và Spark, nói lại bằng lời và tô đúng dòng Python:
+
+![File Python xep_hang_tuan.py mở ra 5 bước, bước gom nhóm được nói bằng lời, dòng code được tô bên phải](docs/python.jpg)
+
+Thử với `tb_xep_hang_tuan` trong ví dụ. Tên bảng đích của file này nằm trong `bang.json`, hàm ghi bảng nằm trong `ket_noi.py`, tool vẫn nối được. Nhớ tải cả thư mục code, đừng tải lẻ một file.
+
 ## Đưa code của bạn vào
 
 > Code công ty chỉ để trên máy được công ty cho phép. Đọc mục [Dùng trong công ty](#dùng-trong-công-ty) trước nhé.
@@ -125,7 +133,7 @@ Muốn hình đầy đủ hơn thì làm tương tự với các file này, khô
 ### GitLab, JupyterLab, Hadoop
 
 - **GitLab:** tải project dbt về, bỏ vào `data/gitlab`.
-- **JupyterLab:** tải thư mục code về, bỏ vào `data/jupyter`.
+- **JupyterLab:** tải cả thư mục code về, gồm file hàm dùng chung và file config, bỏ vào `data/jupyter`. Có mật khẩu trong file config thì xoá trước khi chép.
 - **Hadoop:** không cần lấy gì. Bảng Hadoop tự hiện ra từ code dbt và Python đọc nó.
 
 ### Mở lên
@@ -165,6 +173,8 @@ Phần này viết để bạn gửi cho người phụ trách bảo mật. Từ
 | Máy khác vào xem được không? | Không. Trang chỉ mở ở `127.0.0.1`, và từ chối yêu cầu đến từ website khác | `oragraph/server.py` |
 | Có kéo theo thư viện lạ không? | Không có thư viện ngoài nào | `dependencies = []` trong `pyproject.toml` |
 | Có chạy SQL trong file không? | Không, chỉ đọc chữ | `oragraph/plsql.py` |
+| File config có mật khẩu thì sao? | Tool chỉ lấy tên bảng và câu SQL trong file config. Mục có tên như `password`, `token`, `user` bị bỏ qua, không hiện lên màn hình. Dù vậy, nên xoá mật khẩu trước khi chép | `oragraph/settings.py` |
+| Có chạy code Python trong file không? | Không, chỉ đọc chữ | `oragraph/frames.py` |
 | Có lưu code của công ty không? | Không. Lệnh `lookup` chỉ nhớ đường dẫn các thư mục, trong file `.oragraph/folders.txt` ở thư mục người dùng. File nạp bằng nút Import nằm trong thư mục tạm, đọc xong là xoá | `oragraph/lookup.py`, `oragraph/server.py` |
 
 Có một file tuỳ chọn là `oragraph/jupyter.py`, dùng kết nối Oracle do bạn tự đưa vào để xuất danh sách cột. Các lệnh của tool không gọi tới nó, không dùng thì xoá đi được.
@@ -184,8 +194,9 @@ Tool đọc code theo luật cố định, không dùng AI. Cùng một file th�
 
 **Chưa đọc được:**
 
-- Phép tính viết bằng pandas hoặc hàm Spark. Công thức nằm trong câu SQL của file Python thì đọc được
-- File Python nạp bảng bằng pandas `to_sql`, bằng hàm dùng chung tự viết, hoặc để tên bảng trong file config. Bảng đó sẽ hiện là không thấy code ghi
+- Một số phép tính Python ít gặp, như `iloc`, `melt`, hoặc hàm tự viết mà thư mục không có code. Bước đó hiện là chưa đọc được, kèm số dòng để bạn tự xem
+- Python có `if` hoặc vòng lặp phụ thuộc dữ liệu: hình chỉ vẽ một nhánh hoặc một lượt, và có ghi chú
+- Tên cột chỉ có khi chạy, ví dụ `pivot` mà không ghi danh sách giá trị
 - SQL ghép chuỗi lúc chạy, ví dụ `'DELETE FROM ' || ten_bang`
 - Code Oracle đã mã hoá (`wrapped`), cột do macro dbt sinh ra
 - `IF` nào sẽ đúng với dữ liệu thật, vì tool không chạy code

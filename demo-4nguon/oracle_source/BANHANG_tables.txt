@@ -9,3 +9,4 @@ TB_KPI_TUAN|NO|5|KPI tuần gửi ban lãnh đạo
 TB_NHAT_KY|NO|4|
 TB_KHACH|YES|3|Khách hàng, mỗi khách một dòng
 TB_DIA_CHI|YES|3|Địa chỉ của khách, một khách có thể có nhiều dòng
+TB_XEP_HANG_TUAN|NO|3|Số tuần và số khách theo hạng

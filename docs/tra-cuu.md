@@ -113,7 +113,7 @@ Không cần sắp xếp lại file. Tool nhớ đường dẫn các thư mục 
 | `TEN.PROCEDURE.sql`, `TEN.PACKAGE_BODY.sql`… hoặc file xuất từ SQL Developer | Bung từng bước, công thức |
 | Thư mục dbt có `dbt_project.yml` | Bung từng bước, công thức |
 | `.sql` viết tay (`INSERT`, `DELETE`, `MERGE`, `CREATE TABLE … AS SELECT`) | Bung từng bước, công thức |
-| `.py`, `.ipynb` | Bung công thức trong các câu `SELECT`, cho biết ghi bảng nào, gọi procedure nào |
+| `.py`, `.ipynb` | Bung công thức trong câu `SELECT`, pandas và Spark, cho biết ghi bảng nào, gọi procedure nào |
 | `.md` | Hiện ghi chú có nhắc tới bảng đang xem |
 | `source.csv` | Mọi procedure, package, function, trigger |
 | `columns.csv`, `keys.csv`, `views.csv`, `jobs.csv`, `tables.csv` | Kiểu dữ liệu, khoá, code của view, lịch chạy, mô tả bảng |
@@ -133,6 +133,26 @@ Mỗi dòng là một khách, một kỳ và một mức (ngày, tuần, tháng)
 ```
 
 Nội dung này hiện ở ô **Nghiệp vụ** trên trang của bảng, và đi kèm trong bản tóm tắt cho AI. Bảng chưa có ghi chú thì tool nói là chưa có, và dặn AI phải hỏi chứ không tự suy ra.
+
+## File Python
+
+Thử với `tb_xep_hang_tuan` trong ví dụ, rồi bấm ô `xep_hang_tuan.py`.
+
+![Các bước của một file pandas](python.jpg)
+
+| Trong code | Tool làm gì |
+|---|---|
+| Câu SQL trong `spark.sql`, `read_sql` | Bung từng bước như SQL thường |
+| pandas, Spark: lọc, ghép, gom nhóm, bỏ trùng, tạo cột, `np.where`, `when`, `Window`, nối bảng | Mỗi lần đổi là một bước, công thức viết lại theo kiểu SQL |
+| Cùng một biến được gán lại | Ghi là `df (lần 2)`, `df (lần 3)` |
+| Ghi bảng bằng `to_sql`, `saveAsTable`, JDBC, `INSERT` | Nối tới bảng đó |
+| Hàm dùng chung ở file khác, `%run` | Đi vào trong hàm, nếu file đó có trong thư mục đã đọc |
+| Tên bảng trong `.json`, `.yaml`, `.ini`, `.env`, `.toml` | Tra ra tên bảng. Mục có tên như `password`, `token`, `user` bị bỏ qua |
+| `iloc`, `melt`, hàm không có code | Ghi là chưa đọc được, kèm số dòng |
+| `if`, vòng lặp phụ thuộc dữ liệu | Vẽ một nhánh hoặc một lượt, có ghi chú |
+| `pivot` không ghi danh sách giá trị | Ghi là tên cột nằm trong dữ liệu |
+
+Công thức hiện ở giữa là bản tool viết lại cho dễ đọc. Code thật là phần bên phải, cần chắc chắn thì đọc bên đó.
 
 ## Cho AI đọc và kiểm tra AI
 
@@ -162,8 +182,7 @@ Bản tóm tắt có tên bảng và công thức. Hãy theo quy định của c
 ## Giới hạn
 
 - Chỉ biết những gì có trong thư mục đã đọc. Không thấy thì tool nói không thấy, không đoán.
-- Trong file Python, tool chỉ đọc công thức nằm trong câu SQL. Phép tính viết bằng pandas hay hàm Spark không được bung, hãy xem code bên phải.
-- File Python nạp bảng bằng pandas `to_sql`, bằng hàm dùng chung tự viết, hoặc để tên bảng trong file config thì tool chưa nối được. Bảng đó hiện là không thấy code ghi.
+- File Python: xem mục [File Python](#file-python) để biết phần nào đọc được, phần nào không.
 - File Python ghi nhiều bảng thì mọi câu SQL được nối tới mọi bảng, và trang của file có ghi rõ điều này.
 - Mục "Số bị lệch?" chỉ ra chỗ đáng nghi trong code. Tool không xem dữ liệu, nên chỗ được nêu chưa chắc là chỗ sai, và lỗi thật có thể nằm ngoài danh sách.
 - Tên bảng ghép lúc chạy có thể bị thiếu. Chỗ chưa chắc được ghi ở phần lưu ý của file.

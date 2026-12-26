@@ -151,6 +151,10 @@ def whole(parts: list[str], known) -> list[str]:
 def is_name(tokens: Tokens, i: int) -> bool:
     """A column or alias. A keyword right before a dot is an alias, as in log.id."""
     kind, text = tokens[i]
+    if kind == "word" and text in ("DATE", "TIMESTAMP"):  # Hadoop tables do have a column called date; DATE '2026-01-01' and CAST(x AS DATE) are not one
+        before, after = tokens[i - 1] if i else ("op", ","), tokens[i + 1] if i + 1 < len(tokens) else ("op", ",")
+        return after[0] == "op" and after[1] != "(" and (before[0] == "op" and before[1] != "::" or before[0] == "word" and before[1] in KEYWORDS and before[1] != "AS") \
+            or after[0] == "word" and after[1] in KEYWORDS and (before[0] == "op" and before[1] != "::" or before[1] in ("AND", "OR", "NOT", "WHERE", "WHEN", "THEN", "ELSE", "BY", "SELECT", "DISTINCT", "ON", "BETWEEN"))
     return kind == "quoted" or kind == "word" and (text not in KEYWORDS or tokens[i + 1:i + 2] == [("op", ".")])
 
 
@@ -671,7 +675,9 @@ class Project:
                     found.append({"name": "*", "how": "star", "exprs": [self.text(tokens)], "uses": [[rel.node, "*"]]})
             return star
         name, expression = "", tokens
-        if len(tokens) > 1 and tokens[-1][0] in ("word", "quoted") and tokens[-1][1] not in KEYWORDS:
+        if len(tokens) > 2 and tokens[-1][0] == "word" and tokens[-2] == ("word", "AS"):  # any word may follow AS, date too
+            name, expression = tokens[-1][1], tokens[:-2]
+        elif len(tokens) > 1 and tokens[-1][0] in ("word", "quoted") and tokens[-1][1] not in KEYWORDS:
             before = tokens[-2]
             if before == ("word", "AS"):
                 name, expression = tokens[-1][1], tokens[:-2]

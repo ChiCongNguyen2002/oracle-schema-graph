@@ -19,7 +19,9 @@ from .loader import SQL_SUFFIXES, is_kind_folder, load_columns, load_keys, load_
 from .loader import add_guides, add_models
 from .models import Column, DbObject, InputError, Table
 from .oracle import CODE, VIEWS
-from .scan import CALL, HADOOP, ORACLE, READ, WRITE, Hit, notebook_text, scan_dbt, as_procedure, scan_python, scan_sql
+from .imports import Script, share
+from .scan import CALL, HADOOP, ORACLE, READ, WRITE, Hit, Shared, notebook_text, scan_dbt, as_procedure, scan_python, scan_sql
+from .settings import is_settings
 from .sqljoins import tokenize
 
 IGNORED = {".git", ".venv", "venv", "env", "site-packages", "node_modules", "__pycache__", ".ipynb_checkpoints", ".idea", ".vscode", "logs",
@@ -82,6 +84,7 @@ class Program:
     unsure: set[str] = field(default_factory=set)
     called: dict[str, set[str]] = field(default_factory=dict)  # program id: names inside it, such as PKG.PROC
     jobs: list[str] = field(default_factory=list)
+    shared: Shared | None = None  # what a Python file takes from other files
 
     @cached_property
     def parts(self) -> list[tuple[int, str, str]]:
@@ -141,6 +144,8 @@ class Catalog:
         self.notes: list[tuple[str, str, str]] = []  # title, path, text
         self.models: dict[str, tuple[Path, str]] = {}
         self.model_paths: list[Path] = []
+        self.scripts: list[Script] = []
+        self.beside: list[Path] = []  # settings and SQL files that Python may open
         self.warnings: list[str] = []
         self.skipped: list[str] = []
         self.seen: set[int] = set()
@@ -150,6 +155,7 @@ class Catalog:
             if not folder.is_dir():
                 raise InputError(f"Không thấy thư mục {folder}.")
             self.read_folder(folder)
+        self.link_python()
         self.schema.finish()
         self.add_objects()
         self.link()
@@ -198,8 +204,12 @@ class Catalog:
                     entry = self.entry(f"{ORACLE}:{listed[1].upper()}.{parts[0]}")
                     entry.listed, entry.comment = True, parts[-1] if len(parts) > 2 and not parts[-1].isdigit() else ""
             return
+        if is_settings(path):
+            self.beside.append(path)
         if suffix not in SQL_SUFFIXES | {".py", ".ipynb", ".md"}:
             return
+        if suffix == ".sql":
+            self.beside.append(path)
         text = read_text(path)
         if suffix == ".ipynb" and text.lstrip()[:1] == "{":
             text = notebook_text(text)
@@ -211,10 +221,8 @@ class Catalog:
             title = re.search(r"^#\s+(.+)$", text, re.M)
             self.notes.append((title[1].strip() if title else name, shown, text))
         elif suffix in (".py", ".ipynb"):
-            found = scan_python(text)
-            if found.hits or found.notes:
-                kind = NOTEBOOK if suffix == ".ipynb" else SCRIPT
-                self.add(Program(f"file:{shown}", re.sub(r"^.*__", "", name), kind, "", shown, text, found.hits, found.notes))
+            self.scripts.append(Script(path, shown, re.sub(r"^.*__", "", name), NOTEBOOK if suffix == ".ipynb" else SCRIPT, text))
+            self.add_script(self.scripts[-1], None)
         else:
             inside = set(path.relative_to(root).parts[:-1])
             project = next((r for r in dbt_roots if r in path.parents), None)
@@ -243,6 +251,16 @@ class Catalog:
                     found = scan_sql(body, ORACLE)
                     if any(h.how != CALL for h in found.hits):
                         self.add(Program(f"file:{shown}", re.sub(r"^.*__", "", name), QUERY, "", shown, text, found.hits, found.notes))
+
+    def add_script(self, script: Script, shared: Shared | None) -> None:
+        found = scan_python(script.text, shared)
+        if found.hits or found.notes:
+            self.add(Program(f"file:{script.shown}", script.name, script.kind, "", script.shown, script.text, found.hits, found.notes, shared=shared))
+
+    def link_python(self) -> None:
+        """Read the files again that take names, functions or settings from another file."""
+        for script, shared in share(self.scripts, self.beside):
+            self.add_script(script, shared)
 
     def add(self, program: Program) -> None:
         self.programs[program.id] = program

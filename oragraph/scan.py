@@ -246,10 +246,11 @@ CELL = re.compile(r"^# --- \[\d+\] (\w+) ---[ \t]*$", re.M)
 HIDDEN = "<REDACTED>"
 MAGIC = re.compile(r"^[ \t]*[%!].*$", re.M)
 QUOTED = re.compile(r"[fFrRbB]{0,2}(\"\"\"|''')(.*?)\1", re.S)
+SELECT_FROM = re.compile(r"\bSELECT\b.*\bFROM\b", re.I | re.S)
 TEMP_VIEW = re.compile(r"(?:TempView|registerTempTable)\(\s*[\"'](\w+)[\"']")  # also in a line that is commented out now
 FRAME = re.compile(r"DF\d*(?:_\w+)?|\w+_DF")  # how people name a result in memory
 TABLE_NAME = re.compile(r"[A-Za-z_][\w$#]*(?:\.[A-Za-z_][\w$#]*){0,3}")
-UNKNOWN = "\x00"
+UNKNOWN, SCHEMA = "\x00", "schema"
 
 
 def notebook_cells(text: str) -> list[tuple[str, str, int]]:
@@ -302,13 +303,34 @@ def parsed(code: str) -> ast.Module | None:
     return None
 
 
+@dataclass
+class Shared:
+    """What a Python file gets from other files: names, functions and settings."""
+    values: dict[str, list[tuple[str, int]]] = field(default_factory=dict)
+    dicts: dict[str, dict[str, ast.expr]] = field(default_factory=dict)
+    wrappers: dict[str, dict] = field(default_factory=dict)
+    functions: dict[str, tuple[ast.AST, int]] = field(default_factory=dict)
+    settings: dict[tuple[str, ...], list[str]] = field(default_factory=dict)
+    files: dict[str, str] = field(default_factory=dict)  # name of a .sql file: its text
+
+
 class PythonReader(ast.NodeVisitor):
     """Follows strings from where they are written to the call that uses them, also through the file's own functions."""
 
-    def __init__(self):
-        self.values: dict[str, list[tuple[str, int]]] = {}
-        self.dicts: dict[str, dict[str, ast.expr]] = {}
-        self.wrappers: dict[str, dict] = {}
+    def __init__(self, shared: Shared | None = None):
+        shared = shared or Shared()
+        self.values: dict[str, list[tuple[str, int]]] = {k: list(v) for k, v in shared.values.items()}
+        self.dicts: dict[str, dict[str, ast.expr]] = {k: dict(v) for k, v in shared.dicts.items()}
+        self.wrappers: dict[str, dict] = dict(shared.wrappers)
+        self.settings, self.files = shared.settings, shared.files
+        self.foreign: list[tuple[str, int]] = []  # SQL that stands in another file, and the line here that runs it
+        self.functions: dict[str, tuple[ast.AST, int]] = {}
+        self.trees: list[tuple[ast.Module, int]] = []
+        self.saves: dict[int, list[str]] = {}  # id of a call: the tables it fills
+        self.whole: dict[int, str] = {}  # line of an f-string: its text with the names filled in
+        self.imported: set[str] = set()
+        self.known = set(shared.functions)
+        self.elsewhere = ""  # an engine for another kind of database
         self.views: set[str] = set()
         self.used: set[int] = set()
         self.strings: list[tuple[str, int]] = []
@@ -316,6 +338,10 @@ class PythonReader(ast.NodeVisitor):
         self.shift = self.branch = 0
         self.params: list[str] = []
         self.current: dict | None = None
+        self.at: ast.Call | None = None
+        self.prefix: dict[str, str] = {}  # argument with a table name: the schema that goes in front
+        self.paths: dict[str, list[str]] = {}  # with open("a.sql") as f
+        self.sections = False  # settings read with configparser
 
     # what a value can be
 
@@ -345,14 +371,53 @@ class PythonReader(ast.NodeVisitor):
             return list(self.values.get(node.id, []))
         if isinstance(node, ast.Attribute):
             return list(self.values.get(node.attr, []))
-        if isinstance(node, ast.Subscript) and isinstance(node.slice, ast.Constant):
-            return list(self.values.get(str(node.slice.value), []))
+        if isinstance(node, ast.Call) and self.files and isinstance(node.func, ast.Attribute) and node.func.attr in ("read", "read_text"):
+            said = [str(x.value) for x in ast.walk(node.func.value) if isinstance(x, ast.Constant) and isinstance(x.value, str)]
+            opened = [n for n in ast.walk(node.func.value) if isinstance(n, ast.Name)]
+            said += [t for n in opened for t, _ in self.texts(n, depth + 1)] + self.paths.get(opened[0].id if opened else "", [])
+            return [(self.files[f], 0) for f in dict.fromkeys(re.split(r"[\\/]", s)[-1].lower() for s in said) if f in self.files][:1]
+        keys = self.keys(node)
+        if keys:
+            own = list(self.values.get(keys[-1], [])) if isinstance(node, ast.Subscript) else []
+            return own or [(t, line) for t in self.setting(keys)] or self.fallback(node, depth)
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in (
                 "format", "strip", "replace", "lower", "upper", "dedent"):
             inner = node.args[0] if node.func.attr == "dedent" and node.args else node.func.value
             return [(re.sub(r"\{\w*\}", UNKNOWN, t) if node.func.attr == "format" else t, at) for t, at in self.texts(inner, depth + 1)]
         if isinstance(node, ast.IfExp):
             return self.texts(node.body, depth + 1) + self.texts(node.orelse, depth + 1)
+        return []
+
+    @staticmethod
+    def keys(node) -> tuple[str, ...]:
+        """cfg["oracle"]["bang"], cfg.get("oracle", "bang") or os.getenv("BANG") -> the keys."""
+        found: list[str] = []
+        while True:
+            if isinstance(node, ast.Subscript) and isinstance(node.slice, ast.Constant):
+                found.insert(0, str(node.slice.value))
+                node = node.value
+            elif isinstance(node, ast.Call) and isinstance(node.func, (ast.Attribute, ast.Name)) and node.args and (
+                    node.func.attr if isinstance(node.func, ast.Attribute) else node.func.id) in ("get", "getenv", "environ", "get_config", "getString"):
+                said = [str(a.value) for a in node.args[:2] if isinstance(a, ast.Constant) and isinstance(a.value, str)]
+                if not said or not isinstance(node.args[0], ast.Constant):
+                    return ()
+                found[:0] = said if isinstance(node.func, ast.Attribute) and node.func.attr == "get" else said[:1]
+                node = node.func.value if isinstance(node.func, ast.Attribute) else None
+            else:
+                return tuple(found)
+
+    def setting(self, keys: tuple[str, ...]) -> list[str]:
+        keys = tuple(k.lower() for k in keys)
+        for wanted in (keys, keys[:-1]) if len(keys) > 1 else (keys,):  # the last one can be a value to fall back on
+            found = [t for path, texts in self.settings.items() if path[-len(wanted):] == wanted for t in texts]
+            if found:
+                return list(dict.fromkeys(found))[:6]
+        return []
+
+    def fallback(self, node, depth: int) -> list[tuple[str, int]]:
+        """os.getenv("BANG", "KHO.TB_A"): the name to use when nothing is set."""
+        if isinstance(node, ast.Call) and len(node.args) == 2 and ("env" in ast.dump(node.func).lower() or self.settings or not self.sections):
+            return self.texts(node.args[1], depth + 1)
         return []
 
     # what it is used for
@@ -364,9 +429,27 @@ class PythonReader(ast.NodeVisitor):
         if self.current is not None:
             for name in {n.id for n in ast.walk(node) if isinstance(n, ast.Name)} & set(self.params):
                 self.current[name] = (system, how)
-        for text, line in self.texts(node):
+        texts, before = self.texts(node), len(self.found.hits)
+        given = self.current is not None and any(isinstance(n, ast.Name) and n.id in self.params for n in ast.walk(node))
+        if given and how == WRITE:  # the name is known where the function is called
+            texts = [t for t in texts if UNKNOWN not in t[0]]
+        for text, line in texts:
+            if not line:  # written in another file: everything belongs to the line that uses it
+                line, first = getattr(node, "lineno", 1) + self.shift, len(self.found.hits)
+                line = self.at.lineno + self.shift if self.at is not None else line
+                self.use(text, line, system, how)
+                for hit in self.found.hits[first:]:
+                    hit.line = line
+                if how == "sql":
+                    self.foreign.append((text, line))
+                continue
             self.used.add(line)
             self.use(text, line, system, how)
+        filled = [h.name for h in self.found.hits[before:] if h.how == WRITE]
+        if self.at is not None and filled:
+            self.saves.setdefault(id(self.at), []).extend(filled)
+        if how == WRITE and not texts and not given:
+            self.found.notes.append(f"dòng {getattr(node, 'lineno', 1) + self.shift}: có ghi vào một bảng, nhưng tên bảng lấy từ nơi tool không thấy")
 
     def use(self, text: str, line: int, system: str, how: str, sure: bool = True) -> None:
         if how == "sql" or SQL_START.match(text) and " " in text.strip():
@@ -426,6 +509,12 @@ class PythonReader(ast.NodeVisitor):
         return call.args[place] if len(call.args) > place and not isinstance(call.args[place], ast.Starred) else None
 
     def visit_Call(self, node: ast.Call) -> None:
+        self.at = node
+        self.look(node)
+        self.at = None
+        self.generic_visit(node)
+
+    def look(self, node: ast.Call) -> None:
         func = node.func
         name = func.attr if isinstance(func, ast.Attribute) else func.id if isinstance(func, ast.Name) else ""
         links = self.chain(node) if isinstance(func, ast.Attribute) else []
@@ -441,6 +530,19 @@ class PythonReader(ast.NodeVisitor):
             self.views.update(t.upper() for t, _ in self.texts(node.args[0] if node.args else None))
         elif name in ("read_sql", "read_sql_query", "read_sql_table"):
             self.sink(self.argument(node, 0, "sql", "table_name"), ORACLE, READ if name.endswith("table") else "sql")
+        elif name == "to_sql" and (node.args or node.keywords):
+            self.to_sql(node)
+        elif name == "direct_path_load":
+            self.with_schema(node, self.argument(node, 0, "schema_name"), self.argument(node, 1, "table_name"))
+        elif name == "create_engine" and node.args:
+            address = [t for t, _ in self.texts(node.args[0])]
+            if address and not any(t.lower().startswith(("oracle", UNKNOWN)) for t in address):
+                self.elsewhere = re.split(r"[:+]", address[0])[0]
+        elif name == "add_argument" and node.args:
+            default = self.argument(node, 99, "default")
+            flag = [str(a.value).lstrip("-").replace("-", "_") for a in node.args if isinstance(a, ast.Constant) and str(a.value).startswith("--")]
+            if default is not None and flag:
+                self.remember(flag[0], default)
         elif name in ("execute", "executemany") and base is not None and node.args:
             self.sink(node.args[0], ORACLE, "sql")
         elif name == "callproc" and node.args:
@@ -459,10 +561,49 @@ class PythonReader(ast.NodeVisitor):
         elif name in self.wrappers:
             wrapper = self.wrappers[name]
             shift = 1 if wrapper["method"] and base is not None else 0
+            schema = next((p for p, r in wrapper["roles"].items() if r[1] == SCHEMA), None)
+            if schema:
+                target = next((p for p, r in wrapper["roles"].items() if r[1] == WRITE), None)
+                pick = lambda p: self.argument(node, wrapper["params"].index(p) - shift, p) or wrapper["defaults"].get(p)
+                if target:
+                    self.with_schema(node, pick(schema), pick(target))
+                    return
             for place, param in enumerate(wrapper["params"]):
                 if param in wrapper["roles"]:
-                    self.sink(self.argument(node, place - shift, param), *wrapper["roles"][param])
-        self.generic_visit(node)
+                    given = self.argument(node, place - shift, param)
+                    given = given if given is not None else wrapper["defaults"].get(param)
+                    if param in wrapper["prefix"]:
+                        self.with_schema(node, ast.Constant(wrapper["prefix"][param]), given)
+                    else:
+                        self.sink(given, *wrapper["roles"][param])
+        elif name in self.imported and name not in self.functions and name not in self.known and len(node.args) + len(node.keywords) > 1:
+            for one in [*node.args, *[w.value for w in node.keywords]]:
+                for text, _ in self.texts(one)[:1]:
+                    if re.fullmatch(r"[A-Za-z_][\w$#]*\.[A-Za-z_][\w$#]*", text) and not re.search(r"\.(?:csv|json|xlsx?|parquet|txt|sql|py|ya?ml|html?|png|log)$", text, re.I):
+                        self.found.notes.append(f"dòng {node.lineno + self.shift}: gọi hàm {name}() với tên {text}. Có thể là chỗ ghi bảng, nhưng file chứa hàm này chưa có trong các thư mục đã đọc")
+
+    def to_sql(self, node: ast.Call) -> None:
+        """df.to_sql("tb_a", engine, schema="kho")"""
+        if self.elsewhere:
+            self.found.notes.append(f"dòng {node.lineno + self.shift}: ghi vào {self.elsewhere}, không phải Oracle")
+            return
+        self.with_schema(node, self.argument(node, 2, "schema"), self.argument(node, 0, "name"))
+
+    def with_schema(self, node: ast.Call, schema, name) -> None:
+        if name is None:
+            return
+        known = [t for t, _ in self.texts(schema) if t] if schema is not None else []
+        if schema is not None and self.current is not None and isinstance(schema, ast.Name) and schema.id in self.params:
+            self.current[schema.id] = (ORACLE, SCHEMA)
+        if known and TABLE_NAME.fullmatch(known[0]):
+            asked = ast.copy_location(ast.JoinedStr(values=[ast.Constant(known[0] + "."), ast.FormattedValue(value=name, conversion=-1)]), node)
+            if any("." in t for t, _ in self.texts(name)):
+                asked = name
+            if self.current is not None and isinstance(name, ast.Name) and name.id in self.params:
+                self.prefix[name.id] = known[0]
+            self.sink(ast.fix_missing_locations(asked), ORACLE, WRITE)
+        else:
+            self.sink(name, ORACLE, WRITE)
 
     def remember(self, name: str, value, again: bool = False) -> None:
         if isinstance(value, ast.Dict):
@@ -488,6 +629,15 @@ class PythonReader(ast.NodeVisitor):
                 self.dicts.setdefault(target.value.id, {})[str(target.slice.value).lower()] = node.value
         self.generic_visit(node)
 
+    def visit_ImportFrom(self, node) -> None:
+        self.imported.update(a.asname or a.name for a in node.names)
+
+    def visit_With(self, node) -> None:
+        for item in node.items:
+            if isinstance(item.optional_vars, ast.Name):
+                self.paths[item.optional_vars.id] = [str(x.value) for x in ast.walk(item.context_expr) if isinstance(x, ast.Constant) and isinstance(x.value, str)]
+        self.generic_visit(node)
+
     def visit_If(self, node) -> None:
         self.branch += 1
         self.generic_visit(node)
@@ -505,12 +655,24 @@ class PythonReader(ast.NodeVisitor):
             self.strings.append((node.value, node.lineno + self.shift))
 
     def visit_JoinedStr(self, node: ast.JoinedStr) -> None:
+        full = [t for t, _ in self.texts(node)]
+        if len(full) == 1 and SELECT_FROM.search(full[0]):
+            self.whole[node.lineno + self.shift] = full[0].replace(UNKNOWN, "{gia_tri}")
         for text, line in self.texts(node)[:1]:
             if len(text) > 20 and SQL_START.match(text):
                 self.strings.append((text, line))
 
+    @staticmethod
+    def defaults(node) -> dict[str, ast.expr]:
+        names = [a.arg for a in [*node.args.posonlyargs, *node.args.args]]
+        found = dict(zip(reversed(names), reversed(node.args.defaults)))
+        found.update({a.arg: d for a, d in zip(node.args.kwonlyargs, node.args.kw_defaults) if d is not None})
+        return found
+
     def visit_FunctionDef(self, node) -> None:
-        outer = self.params, self.current
+        self.functions[node.name] = (node, self.shift)
+        outer = self.params, self.current, self.prefix
+        self.prefix = {}
         arguments = [a.arg for a in [*node.args.posonlyargs, *node.args.args, *node.args.kwonlyargs]]
         self.params, self.current = arguments, {}
         values = self.values
@@ -521,15 +683,20 @@ class PythonReader(ast.NodeVisitor):
                 values.setdefault(key, value)
         self.values = values
         if self.current:
-            self.wrappers[node.name] = {"params": arguments, "roles": self.current, "method": arguments[:1] in (["self"], ["cls"])}
-        self.params, self.current = outer
+            self.wrappers[node.name] = {"params": arguments, "roles": self.current, "defaults": self.defaults(node), "prefix": self.prefix, "method": arguments[:1] in (["self"], ["cls"])}
+        self.params, self.current, self.prefix = outer
 
     visit_AsyncFunctionDef = visit_FunctionDef
 
 
-def scan_python(text: str) -> Found:
+def scan_python(text: str, shared: Shared | None = None) -> Found:
     """One Python file, or a notebook that was saved as text with a line before each cell."""
-    reader = PythonReader()
+    return read_python(text, shared).found
+
+
+def read_python(text: str, shared: Shared | None = None) -> PythonReader:
+    reader = PythonReader(shared)
+    reader.sections = "configparser" in text.lower()
     trees, broken, cells = [], [], []
     for kind, code, first in text_cells(text):
         if kind != "code":
@@ -548,7 +715,8 @@ def scan_python(text: str) -> Found:
             broken.append((code, first))
     # Twice: a function or a name may stand below the place that uses it.
     for _ in range(2):
-        reader.found, reader.used, reader.strings = Found(), set(), []
+        reader.found, reader.used, reader.strings, reader.saves = Found(), set(), [], {}
+        reader.foreign = []
         for tree, first in trees:
             reader.shift = first - 1
             try:
@@ -579,4 +747,5 @@ def scan_python(text: str) -> Found:
         if key not in seen or hit.sure:
             seen[key] = hit
     reader.found.hits, reader.found.notes = list(seen.values()), list(dict.fromkeys(reader.found.notes))
-    return reader.found
+    reader.trees = trees
+    return reader

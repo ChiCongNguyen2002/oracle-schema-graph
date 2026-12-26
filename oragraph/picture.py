@@ -7,9 +7,10 @@ from collections import defaultdict
 
 from .catalog import NOTEBOOK, QUERY, Catalog, Program
 from .dbt import MODEL, add_models
+from .frames import Function, Result, read_frames
 from .loader import Schema
 from .render import to_json
-from .scan import HADOOP, parsed, text_cells
+from .scan import HADOOP, UNKNOWN, PythonReader, parsed, read_python, text_cells
 
 MAX_LINES, MAX_PROGRAMS, MAX_PAGES = 25000, 12, 40
 SELECT = re.compile(r"\s*(?:--[^\n]*\n\s*)*(?:SELECT|WITH)\b", re.I)
@@ -65,8 +66,8 @@ def when(job: str) -> str:
     return ", ".join(p for p in parts if p) + f" ({found[1]}{found[3]})"
 
 
-def queries(text: str) -> list[tuple[str, int, str]]:
-    """SELECT texts in a Python file: the text, its first line, and the variable that holds the result."""
+def queries(text: str, whole: dict[int, str] | None = None) -> list[tuple[str, int, str]]:
+    """SELECT texts in a Python file: the text, its first line, and the variable that holds the result. whole: texts with the names filled in."""
     found = []
     for kind, code, first in text_cells(text):
         tree = parsed(re.sub(r"^\s*[%!].*$", "", code, flags=re.M)) if kind == "code" else None
@@ -83,6 +84,9 @@ def queries(text: str) -> list[tuple[str, int, str]]:
                 body = node.value
             else:
                 continue
+            full = (whole or {}).get(first + node.lineno - 1, "")
+            if re.search(r"\b(?:FROM|JOIN)\s+[\w.]*\{", body, re.I) and full.count("\n") == body.count("\n"):
+                body = full
             if not SELECT.match(body) or not re.search(r"\bFROM\b", body, re.I) or re.search(r"\b(?:FROM|JOIN)\s+\{", body, re.I):  # the table is not known here
                 continue
             holder = next((a for a in assigns if any(x is node for x in ast.walk(a.value))), None)
@@ -205,6 +209,9 @@ class Picture:
         """A Python file: its SELECTs, what it writes and which procedures it calls, in the order of the lines."""
         source, steps, covered = p.text.split("\n"), [], set()
         views = {view.upper(): holder for holder, view in TEMP_VIEW.findall(p.text)}
+        reader = read_python(p.text, p.shared) if p.kind != QUERY else None
+        asked: dict[int, tuple[str, tuple[str, ...] | None]] = {}  # line of a SELECT: its key and columns
+        ends: dict[str, str] = {}  # key of a SELECT: the id of its last step
         made: dict[str, str] = {}
         taken: set[str] = set()
 
@@ -220,7 +227,8 @@ class Picture:
             return step
 
         names = {self.catalog.tables[k].name: k for k in p.reads}
-        for i, (body, first, holder) in enumerate(queries(p.text) if p.kind != QUERY else [(p.text.strip().rstrip(";"), 1, "kết quả")] if SELECT.match(p.text) else []):
+        elsewhere = [(text.replace(UNKNOWN, "{gia_tri}"), line, "") for text, line in dict.fromkeys(reader.foreign) if SELECT.match(text)] if reader else []
+        for i, (body, first, holder) in enumerate(queries(p.text, reader.whole) + elsewhere if reader else [(p.text.strip().rstrip(";"), 1, "kết quả")] if SELECT.match(p.text) else []):
             schema = Schema()
             try:
                 add_models(schema, {f"cau_{i}": body}, "")
@@ -241,6 +249,8 @@ class Picture:
                 if node in ids:
                     return ids[node]
                 name = node.split(".")[-1]
+                if reader and name in reader.views:
+                    return f"VIEW.{name}"
                 if name in names:
                     covered.add(names[name])
                     return self.table(names[name])
@@ -261,8 +271,28 @@ class Picture:
                 if end:
                     s.update(name=title, verb="query", to=title, within=[], after=[])
                     made[holder.upper()] = s["id"]
+                    known = [c["name"] for c in s["columns"]]
+                    asked[first], ends[f"q:{i}"] = (f"q:{i}", None if "*" in known or not known else tuple(known)), s["id"]
+                if (body, first, holder) in elsewhere:  # its text is in another file: show the line that runs it
+                    s.update(line=first, sql=source[first - 1])
+                    for c in s["columns"]:
+                        c.pop("code", None)
+                        c.update(at=[[first, first]], lines=[first])
                 steps.append(s)
         results = [s for s in steps if s.get("verb") == "query"]
+        fills: dict[str, list[str]] = {}
+        told: list[str] = []
+        if reader:
+            more, fills, told = self.add_frames(p, reader, asked, ends, names, covered, taken, source)
+            steps += more
+            shown = {}
+            for view, place_ in told.pop() if told else []:
+                shown[view] = place_
+            for s in steps:
+                for one in [x for arm in s["arms"] for x in [*arm["inputs"], *(arm.get("repeat") or [])]]:
+                    one["node"] = self.view_at(one["node"], s["line"], shown, views, made)
+                for c in s["columns"]:
+                    c["uses"] = [[self.view_at(node, s["line"], shown, views, made), used] for node, used in c["uses"]]
         for key in self.catalog.inputs(p):
             if key not in covered:
                 at, name = self.table(key), self.catalog.tables[key].name.lower()
@@ -273,7 +303,11 @@ class Picture:
         for key, lines in p.writes.items():
             at, name = self.table(key), self.catalog.tables[key].name.lower()
             step = new("save", name, [lines[-1]], target=at)
-            step["arms"][0]["inputs"] = [self.input(s["id"], s["to"]) for s in results if at not in [i["node"] for a in s["arms"] for i in a["inputs"]]]
+            from_here = [s for s in steps if s["id"] in fills.get(key.split(".")[-1].split(":")[-1], [])]
+            alone = results
+            if from_here:
+                results = from_here
+            step["arms"][0]["inputs"] = [self.input(s["id"], s.get("to") or s["name"]) for s in results if at not in [i["node"] for a in s["arms"] for i in a["inputs"]]]
             columns: dict[str, dict] = {}
             for s in results:
                 for c in s["columns"]:
@@ -281,6 +315,7 @@ class Picture:
                         columns.setdefault(c["name"], {"name": c["name"], "how": "copy", "exprs": [c["name"].lower()], "uses": []})["uses"].append([s["id"], c["name"]])
             loose = [s["id"] for s in results if any(c["name"] == "*" for c in s["columns"])]
             step["columns"] = [*columns.values(), *([{"name": "*", "how": "star", "exprs": ["các cột khác"], "uses": [[i, "*"] for i in loose]}] if loose else [])]
+            results = alone
         for target, lines in p.calls.items():
             for said in sorted(p.called[target]):
                 program = self.catalog.programs[target]
@@ -290,8 +325,10 @@ class Picture:
         if not steps:
             return
         steps.sort(key=lambda s: (p.kind == QUERY and s.get("verb") == "save", s["line"], s.get("verb") in ("save", "call")))  # CREATE TABLE stands above its SELECT
-        notes = list(p.notes)
-        if len(p.writes) > 1 and len(results) > 1:
+        if any(s.get("python") for s in steps):  # a function stands above the line that calls it: show a step after what it reads
+            steps = self.in_order(steps)
+        notes = [*p.notes, *told]
+        if len(p.writes) > 1 and len(results) > 1 and not all(k.split(".")[-1].split(":")[-1] in fills for k in p.writes):
             notes.append("File này ghi nhiều bảng. Tool chưa phân biệt được câu SQL nào đi vào bảng nào, nên nối tất cả.")
         if p.unsure:
             notes.append("Chưa chắc chắn: " + ", ".join(sorted(self.catalog.tables[k].path for k in p.unsure)[:6]) + ". Tên bảng nằm trong chuỗi mà tool không thấy lệnh nào dùng rõ ràng.")
@@ -299,6 +336,122 @@ class Picture:
         self.listed.add(p.id)
         self.pages[p.id] = {"id": p.id, "name": p.name, "kind": {NOTEBOOK: "NOTEBOOK", QUERY: "SQL"}.get(p.kind, "SCRIPT"), "owner": "", "database": "", "path": p.path,
                             "sql": p.text, "offset": 0, "result": last[-1]["id"], "steps": steps, **({"notes": notes} if notes else {})}
+
+    @staticmethod
+    def view_at(node: str, line: int, shown: dict, views: dict, made: dict) -> str:
+        """A temporary view can be made again: the last one above this line counts."""
+        if not node.startswith("VIEW."):
+            return node
+        name = node[5:]
+        above = [at for first, at in shown.get(name, []) if first <= line] or [at for _, at in shown.get(name, [])][:1]
+        return above[-1] if above else made.get(views.get(name, name).upper(), f"FILE.{name}")
+
+    @staticmethod
+    def in_order(steps: list[dict]) -> list[dict]:
+        by_id, done, order = {s["id"]: s for s in steps}, set(), []
+        for step in steps:
+            stack = [(step, False)]
+            while stack:
+                at, ready = stack.pop()
+                if ready:
+                    order.append(at)
+                elif at["id"] not in done:
+                    done.add(at["id"])
+                    stack.append((at, True))
+                    stack += [(by_id[x["node"]], False) for arm in reversed(at["arms"]) for x in reversed(arm["inputs"]) if x["node"] in by_id]
+        return order
+
+    def add_frames(self, p: Program, reader: PythonReader, asked: dict, ends: dict, names: dict, covered: set, taken: set, source: list[str]) -> tuple[list[dict], dict[str, list[str]], list]:
+        """Formulas written in Python, as steps: the steps, which of them fill a table, and notes. The last note is the list of views."""
+        outside = {n: Function(node, shift, True) for n, (node, shift) in (p.shared.functions if p.shared else {}).items() if n not in reader.functions}
+
+        def columns_of(name: str):
+            key = names.get(name.split(".")[-1])
+            listed = self.catalog.schema.tables.get(self.catalog.tables[key].path) if key and self.catalog.tables[key].system != HADOOP else None
+            return tuple(listed.columns) if listed and listed.columns else None
+        try:
+            told: Result = read_frames(reader.trees, asked, reader.saves, outside, columns_of)
+        except Exception:  # a kind of Python nobody thought of must not hide the rest of the file
+            return [], {}, ["Có phép tính viết bằng Python mà tool chưa đọc được, xem code bên phải.", []]
+        by_key = {m.key: m for m in told.models}
+        roots = [x for found in told.saves.values() for x in found] + [x for _, _, x in told.views]
+        wanted, queue = set(), list(roots or by_key)
+        while queue:
+            key = queue.pop()
+            if key not in wanted:
+                wanted.add(key)
+                queue += by_key[key].needs if key in by_key else []
+        slug = lambda key: re.sub(r"\W", "_", key)
+        columns = {key: cols for key, cols in asked.values()}
+        texts = {slug(k): f"SELECT {', '.join(columns.get(k) or ()) or '*'} FROM {{{{ source('goc', 'g_{slug(k)}') }}}}" for m in told.models if m.key in wanted for k in m.needs if k not in by_key}
+        texts.update({slug(m.key): m.sql for m in told.models if m.key in wanted})
+        schema, places, steps = Schema(), {}, []
+        if any(k in by_key for k in wanted):
+            try:
+                add_models(schema, texts, "")
+            except Exception:
+                return [], {}, ["Có phép tính viết bằng Python mà tool chưa đọc được, xem code bên phải.", []]
+
+        def place(key: str) -> str:
+            if key in places:
+                return places[key]
+            kind, _, name = key.partition(":")
+            if kind == "q":
+                return ends[key]
+            if kind == "t":
+                short = name.split(".")[-1]
+                if short in reader.views:
+                    return f"VIEW.{short}"
+                if short in names:
+                    covered.add(names[short])
+                    return self.table(names[short])
+            return f"FILE.{name}" if kind != "x" else f"FILE.câu SQL dòng {name}"
+        times: dict[str, int] = defaultdict(int)  # the same variable is often filled again
+        for _, _, holder in queries(p.text, reader.whole):
+            times[holder] += 1
+        for m in told.models:
+            if m.key in wanted:
+                times[m.name] += 1
+                m.name += f" (lần {times[m.name]})" if times[m.name] > 1 else ""
+                step_id, n = f"{p.id}#{m.name}", 2
+                while step_id in taken:
+                    step_id, n = f"{p.id}#{m.name} {n}", n + 1
+                taken.add(step_id)
+                places[m.key] = step_id
+        home = {f"DBT.{slug(k).upper()}": k for m in told.models for k in [m.key, *m.needs]}
+        pages = {x["id"]: x for x in schema.pipelines}
+        for m in told.models:
+            page = pages.get(f"DBT.{slug(m.key).upper()}") if m.key in wanted else None
+            if page is None:
+                continue
+            step = next(s for s in page["steps"] if s["id"] == page["result"])
+            within = {s["id"]: s["arms"][0]["inputs"][0]["node"] for s in page["steps"] if s is not step and s["arms"] and s["arms"][0]["inputs"]}  # the other side of left_semi and left_anti
+
+            def fix(node: str) -> str:
+                node = within.get(node, node)
+                return place(home[node]) if node in home else node
+            for arm in step["arms"]:
+                for k in m.needs:  # conditions name the frame, not the short name used while reading
+                    arm["where"] = [re.sub(rf"\b{slug(k)}\b", re.sub(r" kết quả$", "", place(k).split("#")[-1].split(".")[-1]), w) for w in arm["where"]]
+                for one in arm["inputs"]:
+                    one["node"] = fix(one["node"])
+                    one["name"] = one["node"].split("#")[-1].split(".")[-1].lower() if "#" not in one["node"] else one["node"].split("#", 1)[-1]
+            for c in step["columns"]:
+                c["uses"] = [[fix(node), used] for node, used in c["uses"]]
+                c.pop("code", None)
+                first, last = m.at.get(c["name"].lower()) or m.at.get(c["name"]) or next((x for n, x in m.at.items() if n.upper() == c["name"]), (0, 0))
+                c["lines"] = [first or m.first]
+                if first or c["how"] == "calc":
+                    c["at"] = [[first or m.first, last or m.first]]
+            step.update(id=places[m.key], name=m.name, line=m.first, sql="\n".join(source[m.first - 1:m.last]), marks=[[text, line] for text, line in m.marks], python=True, **({"unread": True} if m.unread else {}))
+            steps.append(step)
+        fills = {}
+        for table, found in told.saves.items():
+            fills.setdefault(table.split(".")[-1], []).extend(place(k) for k in found if not k.startswith(("t:", "x:", "file:")))
+        shown: dict[str, list] = {}
+        for line, view, key in told.views:
+            shown.setdefault(view, []).append((line, place(key)))
+        return steps, {k: v for k, v in fills.items() if v}, [*told.notes[:12], list(shown.items())]
 
     # ---------- tables that files fill ----------
 

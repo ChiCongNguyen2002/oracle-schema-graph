@@ -288,6 +288,94 @@ class TwoTablesInALargeFolder(unittest.TestCase):
         self.assertEqual(self.tables("t_a2")[1]["further"], [])
 
 
+class PythonFormulas(unittest.TestCase):
+    """Formulas in pandas and Spark, and table names that come from another file."""
+
+    def pages(self, files: dict[str, str]) -> dict:
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, text in files.items():
+                path = Path(tmp) / "code" / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text, encoding="utf-8")
+            catalog = Catalog([Path(tmp) / "code"])
+            return {p.name: {**Picture(catalog, i).pages.get(i, {"steps": [], "notes": p.notes}), "writes": sorted(p.writes)} for i, p in catalog.programs.items()}
+
+    def formulas(self, page: dict) -> dict:
+        return {c["name"]: c["exprs"][0] for s in page["steps"] for c in s["columns"] if c["how"] == "calc"}
+
+    def test_pandas(self):
+        page = self.pages({"a.py": 'df = pd.read_sql("SELECT ma, tien, ngay FROM kho.goc", conn)\ndf = df[df["tien"] > 0]\ndf["to"] = np.where(df["tien"] > 9, 1, 0)\n'
+                                   'kh = pd.read_sql("SELECT ma, tinh FROM kho.khach", conn)\n'
+                                   'kq = df.merge(kh, on="ma", how="left").groupby("tinh").agg(tong=("tien", "sum"), so=("ma", "nunique")).reset_index()\nkq.to_sql("tb_a", engine, schema="kho")\n'})["a.py"]
+        self.assertEqual(page["writes"], ["oracle:KHO.TB_A"])
+        self.assertEqual(self.formulas(page), {"TO": "CASE WHEN tien > 9 THEN 1 ELSE 0 END", "TONG": "SUM(tien)", "SO": "COUNT(DISTINCT ma)"})
+        steps = {s["name"]: s for s in page["steps"]}
+        self.assertEqual(steps["df (lần 2)"]["arms"][0]["where"], ["tien > 0"])
+        self.assertEqual([(i["join"], i["on"]) for i in steps["kq"]["arms"][0]["inputs"]], [("FROM", []), ("LEFT JOIN", ["t0.ma = t1.ma"])])
+        self.assertEqual(steps["kq (lần 2)"]["arms"][0]["groupBy"], ["tinh"])
+        self.assertEqual([i["node"].split("#")[1] for i in page["steps"][-1]["arms"][0]["inputs"]], ["kq (lần 2)"])
+        self.assertEqual(next(c["at"] for c in steps["df (lần 2)"]["columns"] if c["name"] == "TO"), [[3, 3]])
+
+    def test_spark(self):
+        page = self.pages({"a.py": 'from pyspark.sql import functions as F\na = spark.table("app.luot").filter(F.col("chan") == 0)\nb = spark.table("app.khach")\n'
+                                   'w = Window.partitionBy("ma_may").orderBy(F.desc("luc"))\nb = b.withColumn("rn", F.row_number().over(w)).filter("rn = 1")\n'
+                                   'g = a.join(b, a.ma_may == b.ma_may, "left").select(F.coalesce(b.ma, a.ma).alias("ma"), a.luc)\n'
+                                   'kq = g.groupBy("ma").agg(F.countDistinct("luc").alias("so"))\nkq.write.saveAsTable("kho.kq")\n'})["a.py"]
+        self.assertEqual(self.formulas(page), {"RN": "ROW_NUMBER() OVER (PARTITION BY ma_may ORDER BY luc DESC)", "MA": "COALESCE(t1.ma, t0.ma)", "SO": "COUNT(DISTINCT luc)"})
+        self.assertNotIn("notes", page)
+
+    def test_every_table_keeps_its_own_source(self):
+        page = self.pages({"a.py": 'a = spark.sql("SELECT ma FROM app.a")\nb = spark.sql("SELECT ma FROM app.b")\na.write.saveAsTable("kho.a2")\nb.write.saveAsTable("kho.b2")\n'})["a.py"]
+        self.assertEqual({s["to"]: [i["node"].split("#")[1] for i in s["arms"][0]["inputs"]] for s in page["steps"] if s["verb"] == "save"}, {"a2": ["a kết quả"], "b2": ["b kết quả"]})
+
+    def test_what_is_not_read_is_said(self):
+        page = self.pages({"a.py": 'df = pd.read_sql("SELECT ma, tien FROM kho.goc", conn)\nx = df.pivot_table(index="ma")\nx.to_sql("tb_x", engine, schema="kho")\n'})["a.py"]
+        self.assertIn("pivot_table", page["notes"][0])
+        self.assertTrue(next(s for s in page["steps"] if s["name"] == "x")["unread"])
+
+    def test_columns_made_from_a_list(self):
+        head = 'from pyspark.sql import functions as F\ndf = spark.sql("SELECT ma, tien, loai FROM kho.goc")\n'
+        save = 'kq.write.saveAsTable("kho.kq")\n'
+        pages = self.pages({"gom.py": head + 'ds = [F.sum(c).alias("tong_" + c) for c in ["tien"]]\nkq = df.groupBy("ma").agg(F.count("*").alias("n"), *ds)\n' + save,
+                            "hang.py": head + 'e = None\nfor x in ["A", "B"]:\n    c = F.col("loai") == x\n    e = F.when(c, x) if e is None else e.when(c, x)\nkq = df.withColumn("hang", e)\n' + save,
+                            "xoay.py": head + 'kq = df.groupBy("ma").pivot("loai", ["A", "B"]).sum("tien")\n' + save,
+                            "ten_la.py": head + 'kq = df.groupBy("ma").agg(F.sum("tien").alias("tong_" + duoi))\n' + save})
+        self.assertEqual(self.formulas(pages["gom.py"]), {"N": "COUNT(*)", "TONG_TIEN": "SUM(tien)"})
+        self.assertEqual(self.formulas(pages["hang.py"]), {"HANG": "CASE WHEN loai = 'A' THEN 'A' WHEN loai = 'B' THEN 'B' END"})
+        self.assertEqual(self.formulas(pages["xoay.py"]), {"A": "SUM(CASE WHEN loai = 'A' THEN tien END)", "B": "SUM(CASE WHEN loai = 'B' THEN tien END)"})
+        self.assertTrue(pages["ten_la.py"]["notes"])  # a name that is only known when the code runs is not guessed
+
+    def test_steps_stand_after_what_they_read(self):
+        page = self.pages({"a.py": 'def tinh(df):\n    df = df.filter(F.col("tien") > 0)\n    return df\ngoc = spark.sql("SELECT ma, tien, date FROM kho.goc")\nbo = spark.sql("SELECT ma FROM kho.bo")\n'
+                                   'kq = tinh(goc).join(bo, ["ma"], "left_anti").withColumn("mai", F.date_add("date", 1))\nkq.write.saveAsTable("kho.kq")\n'})["a.py"]
+        seen, names = set(), {s["id"] for s in page["steps"]}
+        for step in page["steps"]:
+            self.assertLessEqual({i["node"] for a in step["arms"] for i in a["inputs"]} & names, seen)
+            seen.add(step["id"])
+        self.assertNotIn("truy vấn con", json.dumps(page, ensure_ascii=False))
+        self.assertIn("NOT EXISTS (SELECT 1 FROM bo t1 WHERE t0.ma = t1.ma)", [w for s in page["steps"] for a in s["arms"] for w in a["where"]])
+
+    def test_only_the_picked_columns_are_saved(self):
+        page = self.pages({"a.py": 'df = pd.read_sql("SELECT ma, tien, loai FROM kho.goc", conn)\ndf.columns = [c.lower() for c in df.columns]\ndf[["ma", "tien"]].to_sql("tb_a", engine, schema="kho")\n'})["a.py"]
+        self.assertEqual([c["name"] for c in page["steps"][-2]["columns"]], ["MA", "TIEN"])
+
+    def test_names_from_other_files(self):
+        load = 'from thu_vien.nap import nap\ndf = spark.sql("SELECT ma FROM app.a")\n'
+        pages = self.pages({"thu_vien/nap.py": 'def nap(df, bang):\n    df.write.format("jdbc").option("dbtable", bang).save()\n',
+                            "c.json": '{"oracle": {"password": "bi_mat", "bang": "KHO.TB_JSON"}}', "c.yaml": "dich:\n  bang: KHO.TB_YAML\n", ".env": "BANG=KHO.TB_ENV\n", "hang_so.py": 'TEN = "KHO.TB_PY"\n',
+                            "json_.py": load + 'cfg = json.load(open("c.json"))\nnap(df, cfg["oracle"]["bang"])\n', "yaml_.py": load + 'cfg = yaml.safe_load(open("c.yaml"))\nnap(df, cfg["dich"]["bang"])\n',
+                            "env_.py": load + 'nap(df, os.environ["BANG"])\n', "py_.py": "from hang_so import TEN\n" + load + "nap(df, TEN)\n",
+                            "mat_khau.py": load + 'cfg = json.load(open("c.json"))\nnap(df, cfg["oracle"]["password"])\n'})
+        self.assertEqual({n: p["writes"] for n, p in pages.items() if n != "nap.py"},
+                         {"json_.py": ["oracle:KHO.TB_JSON"], "yaml_.py": ["oracle:KHO.TB_YAML"], "env_.py": ["oracle:KHO.TB_ENV"], "py_.py": ["oracle:KHO.TB_PY"], "mat_khau.py": []})
+        self.assertNotIn("bi_mat", json.dumps(pages).lower())
+
+    def test_a_function_that_is_not_there(self):
+        page = self.pages({"a.py": 'from noi_khac import nap\ndf = spark.sql("SELECT ma FROM app.a")\nnap(df, "KHO.TB_H")\n'})["a.py"]
+        self.assertEqual(page["writes"], [])
+        self.assertTrue(any("KHO.TB_H" in n for n in page["notes"]))
+
+
 class LookupPage(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

@@ -2826,7 +2826,7 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
   const setWords = (word) => word + (/MINUS|EXCEPT/.test(word) ? ", bỏ khỏi kết quả những dòng có ở phần này" : /INTERSECT/.test(word) ? ", chỉ giữ dòng có ở cả phần này" : /ALL/.test(word) ? ", giữ cả dòng trùng" : ", bỏ dòng trùng");
   const dropsTwins = (step) => step.arms.some((a, i) => a.distinct || i && !/ALL/.test(a.operator));
   const roleOf = (step) => (step.arms.length > 1 ? "union" : groupsRows(step) ? "group" : joinsOf(step).length ? "join" : wheresOf(step).length ? "filter" : newColumns(step).length || dropsTwins(step) ? "calc" : "copy");
-  const roleFor = (id) => (isChapter(id) ? (chapterSteps(id).some((s) => s.id === modelOf(id).result) ? "result" : "chapter") : !flow.steps.has(id) ? (flow.models.has(id) ? kindRole(flow.models.get(id)) : "source") : flow.steps.get(id).verb ? VERB[flow.steps.get(id).verb][0] : runs(modelOf(id)) ? "copy" : modelOf(id).result === id ? "result" : roleOf(flow.steps.get(id)));
+  const roleFor = (id) => (isChapter(id) ? (chapterSteps(id).some((s) => s.id === modelOf(id).result) ? "result" : "chapter") : !flow.steps.has(id) ? (flow.models.has(id) ? kindRole(flow.models.get(id)) : "source") : flow.steps.get(id).verb ? VERB[flow.steps.get(id).verb][0] : runs(modelOf(id)) && !flow.steps.get(id).python ? "copy" : modelOf(id).result === id ? "result" : roleOf(flow.steps.get(id)));
   const title = (name) => name.replace(/^cte_+/i, "") || name;
   const short = (id) => title(nodeName(id));
   const names = (list, max) => list.slice(0, max).join(", ") + (list.length > max ? " +" + (list.length - max) : "");
@@ -2896,6 +2896,8 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
     const text = flat(raw);
     let odd = false;
     topLevel(text, (i) => { if (/^\s(OR|AND)\s/i.test(text.slice(i, i + 5)) && !/\sBETWEEN\s/i.test(text)) odd = true; });
+    const other = /^(NOT )?EXISTS \(SELECT 1 FROM (.+?) t1 WHERE ((?:t0\.)?(\w+) = t1\.\4)\)$/i.exec(text);
+    if (other) return [other[4], (other[1] ? "không có trong " : "có trong ") + other[2]];
     if (odd || /^(NOT|EXISTS|CASE)\b/i.test(text)) return null;
     let m = /^(.+?)\s+IS\s+(NOT\s+)?NULL$/i.exec(text);
     if (m) return [m[1], m[2] ? "không trống" : "để trống"];
@@ -3867,6 +3869,7 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
   }
   /* The lines of the file where a column is made. The same formula may stand there twice, so its name decides. */
   function columnLines(step, c) {
+    if (c.at) return c.at;
     const lines = step.sql.split("\n").map((x) => x.trim()), name = new RegExp("(?<!\\w)" + c.name.replace(/[^\w]/g, "\\$&") + "(?!\\w)", "i"), found = [];
     unique(c.how === "calc" ? c.code || c.exprs : []).forEach((text) => {
       const want = text.split("\n").map((x) => x.trim()), fits = [];
@@ -3921,6 +3924,8 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
   const squash = (text) => text.replace(/\s+/g, "").toLowerCase();
   /* The lines of a step that hold any of these texts. */
   function linesWith(step, texts) {
+    // Formulas of pandas and Spark are told as SQL, so the line in the Python file comes along with each of them.
+    if (step.python) return (step.marks || []).filter(([text]) => texts.some((x) => squash(text).includes(squash(x)) || squash(x).includes(squash(text)))).map(([, line]) => [line, line]);
     const lines = step.sql.split("\n").map(squash), at = unique(texts.map((x) => squash(x).split("{")[0].slice(0, 40)).filter((x) => x.length > 5).map((want) => lines.findIndex((line) => line.includes(want))).filter((i) => i >= 0));
     return at.map((i) => [step.line + i, step.line + i]);
   }
@@ -4230,7 +4235,7 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
   const seeColumn = (node, name) => (usedColumns().get(node) || new Set()).has(name) || (flow.steps.get(resolve(node)) || tables.get(node) || { columns: [] }).columns.some((c) => c.name === name);
   const carries = (i) => i.join === "FROM" || isJoin(i) && !/SEMI|ANTI|MERGE/.test(i.join);
   // Totals without GROUP BY give one row for everything: a plain column does not fit there either.
-  const totals = (step) => step.columns.some((c) => (c.code || c.exprs || []).some((x) => /\b(COUNT|SUM|AVG|MIN|MAX|LISTAGG|COLLECT_SET|COLLECT_LIST)\s*\(/i.test(x.replace(/\(\s*SELECT\b[\s\S]*$/i, "")) && !/\bOVER\s*\(|\bSELECT\b/i.test(x)));
+  const totals = (step) => step.columns.some((c) => (step.python ? c.exprs : c.code || c.exprs || []).some((x) => /\b(COUNT|SUM|AVG|MIN|MAX|LISTAGG|COLLECT_SET|COLLECT_LIST)\s*\(/i.test(x.replace(/\(\s*SELECT\b[\s\S]*$/i, "")) && !/\bOVER\s*\(|\bSELECT\b/i.test(x)));
   const groupsHere = (step) => groupsRows(step) || dropsTwins(step) || totals(step);
   /* The steps from one step to the table, both included. */
   function roadTo(target) {
@@ -4284,6 +4289,10 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
     const what = groupsHere(step) && !(way.type === "join" && !k && !way.inside) ? onlyTwins(step) ? "bước này bỏ dòng trùng: thêm " + expr + " vào SELECT thì dòng nào khác " + low + " sẽ tách ra" + (step.verb === "insert" ? ". Thêm " + low + " vào danh sách cột của INSERT" : "") : (k || way.type === "carry" ? "bước này gom nhóm: " : "") + "dùng MAX(" + expr + "), hoặc thêm " + expr + " vào GROUP BY" + (step.verb === "insert" ? ", rồi thêm " + low + " vào danh sách cột của INSERT" : "") : step.verb === "merge" ? "thêm " + low + " vào UPDATE SET và INSERT" : step.verb === "insert" ? "thêm " + expr + " vào SELECT, thêm " + low + " vào danh sách cột của INSERT" : step.verb === "save" ? "ghi kèm cột " + low : "thêm " + expr + " vào SELECT";
     const from = k ? before : way.type === "carry" ? resolve(way.from) : "", has = step.arms.filter((a) => !from || a.inputs.some((i) => resolve(i.node) === from)).length, all = step.arms.length;
     const parts = all < 2 ? "" : has === all ? ", ở cả " + all + " phần của UNION" : ". UNION có " + all + " phần, " + (all - has) + " phần không đọc bảng này: ghi NULL ở đó, hoặc tìm chỗ lấy riêng";
+    if (step.python && step.verb !== "save") {
+      const lines = (step.marks || []).slice(-1).map(([, line]) => [line, line]), act = !k && way.type === "join" ? "ghép thêm " + short(way.from) + " (merge hoặc join), " : "";
+      return { step, lines: lines.length ? lines : [[step.line, step.line]], table: "", text: act + (groupsHere(step) && !(way.type === "join" && !k && !way.inside) ? "bước này gom nhóm: thêm max của " + low + " vào agg, hoặc thêm " + low + " vào groupby" : "giữ thêm cột " + low + ", nếu đoạn này có chọn cột") + parts };
+    }
     const lines = !k && way.type === "carry" ? linesWith(step, ["join " + (way.input.name || ""), "from " + (way.input.name || ""), "'" + (way.input.name || "").split(".").pop() + "')"]).slice(0, 1) : step.verb === "merge" ? linesWith(step, ["when matched", "when not matched"]) : linesWith(step, [groupsHere(step) ? "group by" : "select "]).slice(0, 1);
     return { step, lines, text: (!k && way.type === "join" ? (groupsHere(step) && !way.inside ? "gom nhóm xong, đặt tên phần đó là kq, rồi mới ghép thêm " : "ghép thêm ") + short(way.from) + ", " : "") + what + parts, table: step.target ? short(step.target) : "" };
   }
@@ -4303,7 +4312,7 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
     const best = ways[0], top = ways.slice(0, 3), stars = unique((flow.readers.get(table) || []).filter((x) => flow.models.get(x).steps.some((s) => !["update", "delete", "merge", "truncate"].includes(s.verb) && s.arms.some((a) => a.star) && inputsOf(s).some((i) => i.node === table) && s.columns.some((c) => c.how === "star")))), slow = unique(best.edits.map(fileOf)).filter((x) => /materialized\s*=\s*['"]incremental/.test(modelOf(x).sql));
     const card = (way, k) => h("li", { class: "lay-way " + (way.verdict === "An toàn" ? "good" : "care") }, h("b", { class: "what" }, h("span", { class: "dot" }, MARKS[k]), way.verdict + ": lấy từ " + whence(way)), h("p", {}, about(way.from).comment || way.holder && way.holder.comment ? (about(way.from).comment || way.holder.comment) + ". " : "", whyOf(way)),
       h("details", { open: !k }, h("summary", {}, "Sửa " + way.edits.length + " chỗ, theo thứ tự"), h("ol", {}, way.edits.map((_, n) => { const e = editOf(way, n), row = h("button", { class: "side", onclick: () => { flow.mark = { step: e.step, lines: e.lines, name: "thêm " + low }; drawSql(); document.querySelectorAll(".lay-way .side").forEach((x) => x.classList.toggle("on", x === row)); } }, h("span", {}, n + 1 + ". " + e.text[0].toUpperCase() + e.text.slice(1) + "." + (e.table ? " Bảng " + e.table + " phải có cột này trước." : "")), h("small", {}, modelOf(e.step.id).name + ", dòng " + ((e.lines[0] || [e.step.line])[0] + (modelOf(e.step.id).offset || 0)))); return h("li", {}, row); }))),
-      h("div", { class: "lay-row" }, way.join ? h("button", { class: "lay-turn", title: way.join, onclick: () => copy(way.join, "Đã chép câu ghép") }, "Chép câu ghép") : "", way.ask ? h("button", { class: "lay-turn", title: way.ask, onclick: () => copy(way.ask, "Đã chép câu kiểm") }, "Chép câu kiểm") : ""));
+      h("div", { class: "lay-row" }, way.join && !way.step.python ? h("button", { class: "lay-turn", title: way.join, onclick: () => copy(way.join, "Đã chép câu ghép") }, "Chép câu ghép") : "", way.ask ? h("button", { class: "lay-turn", title: way.ask, onclick: () => copy(way.ask, "Đã chép câu kiểm") }, "Chép câu kiểm") : ""));
     return [head, h("p", { class: "lay-gist" }, h("b", {}, "Tóm lại: "), "lấy từ ", h("b", {}, whence(best)), ", bắt đầu ở bước ", h("b", {}, modelOf(best.edits[0]).name), best.edits.length > 1 ? ", rồi đưa qua " + (best.edits.length - 1) + " bước nữa. " : ". ", best.verdict === "An toàn" ? "Số dòng không đổi." : best.verdict === "Cần quyết" ? "Có bước gom nhóm, cần chọn cách tính." : best.verdict === "Kiểm trước" ? "Chạy câu kiểm trước." : "Coi chừng nhân dòng."),
       h("section", { class: "lay-doubts lay-ways" }, h("h2", {}, top.length > 1 ? top.length + " cách, nên xem từ trên xuống" : "Cách làm"), h("ol", {}, top.map(card)), ways.length > 3 ? h("p", { class: "lay-hint" }, "Còn " + (ways.length - 3) + " bảng khác cũng có cột này: " + names(ways.slice(3).map((w) => short(w.from)), 5) + ".") : ""),
       slow.length ? h("p", { class: "lay-warn" }, h("b", {}, "Chạy lại toàn bộ. "), names(slow.map((x) => modelOf(x).name), 3) + " chạy kiểu incremental: dòng cũ sẽ không có giá trị cho cột mới nếu không chạy full refresh.") : "",
