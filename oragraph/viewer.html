@@ -809,6 +809,27 @@ details.lay-join > .lay-case { width: calc(100% - 30px); }
 .lay-doubt small { display: block; font-size: 12px; color: var(--muted); }
 .lay-doubt .dot { flex: none; width: 21px; height: 21px; border-radius: 50%; background: var(--amber); color: var(--card); font: 700 12px/21px var(--sans); text-align: center; }
 .lay-doubt .ask { flex: none; margin-right: 6px; font-size: 12px; white-space: nowrap; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.two.names { margin-top: 10px; }
+.two.names > div { display: grid; gap: 6px; justify-items: start; align-content: start; min-width: 0; }
+.two.names select { max-width: 100%; padding: 3px 6px; border: 1px solid var(--line); border-radius: 7px; background: var(--card); color: var(--ink); font: 600 12.5px var(--mono); }
+.two.heads { margin: 0 0 6px; font: 650 13px var(--mono); overflow-wrap: anywhere; }
+.lay-pair ol { gap: 12px; }
+.lay-pair .what { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; font: 650 13.5px/1.4 var(--sans); }
+.lay-pair .dot { flex: none; width: 21px; height: 21px; border-radius: 50%; background: var(--amber); color: var(--card); font: 700 12px/21px var(--sans); text-align: center; }
+.lay-pair .side { min-width: 0; padding: 7px 9px; border: 1px solid color-mix(in srgb, var(--amber) 26%, transparent); border-radius: 8px; background: var(--card); color: var(--ink); font: 400 13px/1.45 var(--sans); text-align: left; overflow-wrap: anywhere; display: flex; flex-direction: column; justify-content: flex-start; }
+button.side { cursor: pointer; }
+button.side:hover, .lay-pair .side.on { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber); }
+.lay-pair .side.none { border-style: dashed; background: none; color: var(--muted); }
+.lay-pair .side small { display: block; margin-top: 3px; font-size: 12px; color: var(--muted); }
+.lay-versus { margin-top: 10px; }
+.lay-pick { margin-top: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.lay-pick-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; margin-top: 8px; }
+.lay-pick-list > small { color: var(--muted); font-size: 12.5px; }
+.lay-pick-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; border: 0; border-radius: 7px; background: none; color: var(--ink); text-align: left; cursor: pointer; }
+.lay-pick-row:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.lay-pick-row b { font: 600 13px var(--mono); overflow-wrap: anywhere; }
+.lay-pick-row small { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 12px; }
 .lay-doubts summary { margin-top: 6px; font-size: 12.5px; color: var(--muted); cursor: pointer; }
 .lay-node.doubt > .face { stroke: var(--amber); stroke-width: 2.6; }
 .doubt-mark circle { fill: var(--amber); stroke: var(--card); stroke-width: 2; }
@@ -1979,7 +2000,7 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
   /* ---------- layers: how each dbt model is built, step by step ---------- */
 
   const ROWS = "#rows", MANY_FILES = 15;
-  const flow = { view: { kind: "home" }, file: null, trace: null, mark: null, fileTab: "steps", steps: new Map(), models: new Map(), readers: new Map(), order: [], index: null, drawn: "" };
+  const flow = { view: { kind: "home" }, file: null, trace: null, mark: null, fileTab: "steps", steps: new Map(), models: new Map(), readers: new Map(), order: [], index: null, drawn: "", pair: null, roots: new Map() };
   const layered = () => state.mode === "layers";
   const lower = (name) => name.toLowerCase();
   /* The file (or view, procedure, table) that an id stands in. Oracle names may hold a "#" themselves. */
@@ -2003,7 +2024,7 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
   const unique = (list) => [...new Set(list)];
 
   function loadFlow() {
-    Object.assign(flow, { view: { kind: "home" }, file: null, trace: null, steps: new Map(), models: new Map(), readers: new Map(), order: [], index: null, drawn: "" });
+    Object.assign(flow, { view: { kind: "home" }, file: null, trace: null, steps: new Map(), models: new Map(), readers: new Map(), order: [], index: null, drawn: "", pair: null, roots: new Map() });
     (data.pipelines || []).filter((m) => m.steps.length).forEach((model) => {
       flow.models.set(model.id, model);
       if (model.kind) model.name = lower(model.package ? model.name.split(".").slice(1).join(".") : model.name);
@@ -2054,8 +2075,10 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
   /* ---------- where the reader is: kept in the address, so Back works ---------- */
 
   function readAddress(before) {
-    const [kind, id, column] = location.hash.slice(1).split("/").map((part) => { try { return decodeURIComponent(part); } catch { return ""; } });
-    const known = kind === "file" ? flow.models.has(id) : kind === "step" ? flow.steps.has(id) : kind === "source" ? flow.readers.has(id) || !!data.lookup && flow.models.has(id) : kind === "chapter" ? isChapter(id) && !!guideOf(id) && !!guideOf(id).chapters[chapterNo(id)] : kind === "column" && flow.steps.has(id) && column;
+    const [asked, id, column, place2, column2] = location.hash.slice(1).split("/").map((part) => { try { return decodeURIComponent(part); } catch { return ""; } });
+    const other = asked === "compare" ? resolve(place2 === "@" ? data.lookup && data.lookup.versus || "" : place2 || "") : "", kind = asked === "compare" ? "column" : asked;
+    flow.pair = null;
+    const known = kind === "file" ? flow.models.has(id) : kind === "step" ? flow.steps.has(id) : kind === "source" ? flow.readers.has(id) || !!data.lookup && flow.models.has(id) : kind === "chapter" ? isChapter(id) && !!guideOf(id) && !!guideOf(id).chapters[chapterNo(id)] : kind === "column" && flow.steps.has(id) && column && (asked !== "compare" || flow.steps.has(other));
     flow.view = known ? { kind, id, column } : { kind: "home" };
     if (kind === "file") flow.file = known ? id : flow.file;
     if (data.lookup && (flow.view.kind === "home" || kind === "source" && known && flow.models.has(id))) flow.file = null;
@@ -2063,13 +2086,21 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
     if (kind === "column" && known) { flow.trace = follow(id, column); flow.file = fileOf(id); }
     // The traced path stays lit while its files are opened, until the reader goes home or elsewhere.
     if (flow.view.kind === "home" || (flow.view.kind === "file" || flow.oracle && flow.view.kind !== "column") && flow.trace && ![...flow.trace.reached.keys()].some((x) => fileOf(x) === id)) flow.trace = null;
+    if (other && known) {
+      const a = flow.trace, b = flow.steps.get(other).columns.some((c) => c.name === column2) ? follow(other, column2) : null;
+      flow.pair = { a, b, other, found: b && contrast(a, b) };
+      if (b) flow.trace = joinTraces(a, b);
+      flow.goal = banded() ? fileOf(id) : "";
+      flow.held = false;
+      return;
+    }
     const saved = before === undefined && history.state && history.state.goal;
     flow.goal = saved && (flow.models.has(saved) || flow.readers.has(saved)) ? saved : goalNow(before || "");
     flow.held = false;
   }
-  function open(kind, id, column) {
+  function open(kind, id, column, ...more) {
     const before = flow.goal;
-    const next = kind === "home" ? "" : "#" + [kind, id, column].filter(Boolean).map(encodeURIComponent).join("/");
+    const next = kind === "home" ? "" : "#" + [kind, id, column, ...more].filter(Boolean).map(encodeURIComponent).join("/");
     canvasOpen(false);
     flow.mark = null;
     if (location.hash === next) { readAddress(before); return drawLayers(true); }
@@ -3114,7 +3145,7 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
       return { nodes: boxes, edges: [...(before.length ? [{ from: "USE before", to: open, pairs: [] }] : []), ...(after.length ? [{ from: open, to: "USE after", pairs: [] }] : [])], hidden: 0 };
     }
     if (road) {
-      const at = new Set(files), has = (id) => road.took.includes(id) || id === goal, makers = (x) => road.took.filter((w) => w !== x && targetsOf(modelOf(w)).includes(x)), lines = new Map();
+      const at = new Set(files), has = (id) => road.took.includes(id) || id === goal || id === road.two, makers = (x) => road.took.filter((w) => w !== x && targetsOf(modelOf(w)).includes(x)), lines = new Map();
       const tie = (a, b, pair) => { const from = road.heir(a), to = road.heir(b), key = from + ">" + to; if (from !== to && at.has(from) && at.has(to)) lines.set(key, { from, to, pairs: [...(lines.has(key) ? lines.get(key).pairs : []), pair] }); };
       files.concat(road.took.filter((x) => !at.has(x))).forEach((to) => modelOf(to).steps.forEach((step) => inputsOf(step).forEach((i) => { const x = fileOf(i.node); if (x === to) return; if (has(x)) tie(x, to, [resolve(i.node), step.id]); else makers(x).forEach((w) => tie(w, to, [resolve(x), step.id])); })));
       uncircle(lines, files);
@@ -3439,17 +3470,17 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
   /* A question about one table is drawn with what belongs to it and nothing else: what comes before, who starts it, who reads it. */
   const ROAD = { before: 9, after: 6 };
   function roadFiles(id, open) {
-    const model = flow.models.get(id), way = model ? wayTo(id, true) : null, readers = unique((flow.readers.get(id) || []).map(fileOf)).filter((x) => x !== id && modelOf(x).kind !== "TABLE");
+    const model = flow.models.get(id), two = flow.pair && flow.pair.b && fileOf(flow.pair.other) !== id ? fileOf(flow.pair.other) : "", ways = [id, two].filter((x) => flow.models.has(x)).map((x) => wayTo(x, true)), way = two && ways.length > 1 ? { ...ways[0], all: flow.order.filter((x) => ways.some((w) => w.all.includes(x))), lost: unique(ways.flatMap((w) => w.lost)), starters: [], readers: [] } : ways[0] || null, readers = unique((flow.readers.get(id) || []).map(fileOf)).filter((x) => x !== id && modelOf(x).kind !== "TABLE");
     const all = way ? way.all : [], after = way ? unique(way.readers.map(fileOf)) : readers;
     // A file that only hands its table on to one other file of the same source is told with that file.
     const into = new Map(), nextOf = (x) => all.filter((y) => y !== x && (modelOf(y).outside.includes(x) || modelOf(x).steps.some((s) => s.target && s.target !== id && modelOf(y).outside.includes(s.target))));
-    if (all.length > 5) all.forEach((x) => { const m = modelOf(x), next = nextOf(x); if (x !== id && !m.kind && !m.guide && !m.says && m.steps.length === 1 && !joinsOf(m.steps[0]).length && !groupsRows(m.steps[0]) && !targetsOf(m).includes(id) && next.length === 1 && laneOf(next[0]) === laneOf(x)) into.set(x, next[0]); });
-    const heir = (x) => (into.has(x) ? heir(into.get(x)) : x), steps = all.filter((x) => !into.has(x)), main = steps.slice(-ROAD.before), kept = main.length ? [...main] : after.slice(0, ROAD.after);
+    if (all.length > 5) all.forEach((x) => { const m = modelOf(x), next = nextOf(x); if (x !== id && x !== two && !m.kind && !m.guide && !m.says && m.steps.length === 1 && !joinsOf(m.steps[0]).length && !groupsRows(m.steps[0]) && !targetsOf(m).includes(id) && next.length === 1 && laneOf(next[0]) === laneOf(x)) into.set(x, next[0]); });
+    const heir = (x) => (into.has(x) ? heir(into.get(x)) : x), steps = all.filter((x) => !into.has(x)), main = two ? steps.filter((x) => ways.some((w) => w.all.slice(-5).map(heir).includes(x))) : steps.slice(-ROAD.before), kept = main.length ? [...main] : after.slice(0, ROAD.after);
     // The open file is always drawn, also one that is told with another file.
     if (open && !kept.includes(open) && (into.has(open) || !main.length && after.includes(open))) { into.delete(open); kept.push(open); }
     const took = all.filter((x) => kept.includes(heir(x)));
-    const files = new Set([...kept, ...(model ? [id] : [])]);
-    return { id, way, steps: main, no: new Map(main.map((x, i) => [x, i + 1])), heir, took: main.length ? took : kept, files: flow.order.filter((x) => files.has(x)), users: main.length ? after : [], hidden: steps.length - main.length };
+    const files = new Set([...kept, ...(model ? [id] : []), ...(two ? [two] : [])]);
+    return { id, two, way, steps: main, no: new Map(main.map((x, i) => [x, i + 1])), heir, took: main.length ? took : kept, files: flow.order.filter((x) => files.has(x)), users: main.length ? after : [], hidden: steps.length - main.length };
   }
   /* What one step does, in the words of its writer, else in the words of the code. */
   function stepTitle(x, goal) {
@@ -3476,12 +3507,12 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
     const m = modelOf(file), made = (x) => targetsOf(x).filter((y) => flow.models.has(y)), own = roadFiles(file);
     return [before, near, ...made(m), ...m.steps.filter((s) => flow.models.has(s.calls)).flatMap((s) => made(modelOf(s.calls)))].find((x) => holds(x, file)) || (own.files.length > 1 || !m.steps.some((s) => s.calls) ? file : "");
   }
-  const mapGoal = () => (!flow.goal ? "" : flow.view.kind === "column" && flow.trace && ![...flow.trace.reached.keys()].every((x) => holds(flow.goal, fileOf(x))) ? "" : flow.goal);
+  const mapGoal = () => (!flow.goal ? "" : flow.pair ? flow.goal : flow.view.kind === "column" && flow.trace && ![...flow.trace.reached.keys()].every((x) => holds(flow.goal, fileOf(x))) ? "" : flow.goal);
   const toOverview = () => { const goal = flow.goal; if (!goal || goal === nearGoal()) open("home"); else if (flow.models.has(goal) && modelOf(goal).kind !== "TABLE") open("source", goal); else openNode(goal); };
   function drawMap() {
     const box = el("lay-map"), { kind, id } = flow.view, tracedAt = flow.oracle && kind === "column" ? answerOf(flow.trace) : null, open = kind === "home" || kind === "column" && mapGoal() ? null : tracedAt ? fileOf(tracedAt.node) : flow.file, chapter = kind === "step" || kind === "chapter" ? chapterNo(id) : -1, trace = flow.trace;
-    const about = open + "@" + (kind === "step" && open && modelOf(open).steps.length > 6 && mapGoal() && !flow.allSources ? id : chapter) + "@" + mapGoal() + (tracedAt ? id + flow.view.column : ""), key = about + "|" + (flow.allSources ? "all " : "") + box.clientWidth + "x" + box.clientHeight;
-    el("lay-map-title").replaceChildren(...(trace ? [h("span", { class: "lay-row" }, "Đang tô đường đi của", link(columnText(trace.column), () => traceColumn(trace.start, trace.column)), h("button", { class: "lay-turn", onclick: () => { flow.trace = null; if (kind === "column") goFile(); else drawLayers(); } }, "Bỏ tô"))]
+    const about = open + "@" + (kind === "step" && open && modelOf(open).steps.length > 6 && mapGoal() && !flow.allSources ? id : chapter) + "@" + mapGoal() + (flow.pair ? "+" + flow.pair.other : "") + (tracedAt ? id + flow.view.column : ""), key = about + "|" + (flow.allSources ? "all " : "") + box.clientWidth + "x" + box.clientHeight;
+    el("lay-map-title").replaceChildren(...(trace ? [h("span", { class: "lay-row" }, flow.pair && flow.pair.b ? "Hai đường đi: " + names(sideNames(flow.pair), 2) : ["Đang tô đường đi của", link(columnText(trace.column), () => traceColumn(trace.start, trace.column))], h("button", { class: "lay-turn", onclick: () => { if (flow.pair) return traceColumn(flow.pair.a.start, flow.pair.a.column); flow.trace = null; if (kind === "column") goFile(); else drawLayers(); return null; } }, flow.pair ? "Thôi so" : "Bỏ tô"))]
       : mapGoal() && kind !== "home" && (id !== mapGoal() || open && modelOf(open).kind !== "TABLE") ? [h("span", { class: "lay-row back" }, h("button", { class: "lay-turn", onclick: toOverview }, "\u2039 Về tổng quát"), h("strong", {}, "Tổng quát " + plainName(mapGoal())))]
       : [h("strong", {}, mapGoal() && !(flow.models.has(mapGoal())) ? plainName(mapGoal()) + " đang được dùng ở đâu" : mapGoal() ? (kind === "home" ? "Ví dụ: " : "") + "dữ liệu đi từ trên xuống tới ".replace(/^d/, kind === "home" ? "d" : "D") + plainName(mapGoal()) : flow.oracle && open && (banded() || !data.lookup && flow.order.length > MANY_FILES) ? "Quanh " + nodeName(open) + ": cái gì ở trước, cái gì ở sau" : flow.oracle ? "Toàn cảnh, từ bảng nguồn tới kết quả" : "Toàn cảnh, từ đầu tới bảng cuối"), h("span", {}, " Bấm + để mở, \u2212 để thu lại.")]));
     if (flow.drawn !== key) {
@@ -3520,7 +3551,7 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
     box.querySelectorAll(".lay-node.doubt").forEach((x) => x.classList.remove("doubt"));
     if (data.lookup && kind === "column" && trace) {
       const held = new Map(), nodes = [...box.querySelectorAll(".lay-node[data-go]")].filter((n) => !n.classList.contains("take") && !n.classList.contains("fill")), told = mapGoal() ? roadFiles(mapGoal(), open) : null;
-      suspectsOf(trace).top.forEach((x, i) => { const file = fileOf(x.step.id), at = nodes.find((n) => n.dataset.go === x.step.id) || nodes.find((n) => n.dataset.go === file) || told && nodes.find((n) => n.dataset.go === told.heir(file)); if (at) held.set(at, [...(held.get(at) || []), MARKS[i]]); });
+      (flow.pair ? (flow.pair.found ? flow.pair.found.rows : []).slice(0, 3).flatMap((r, i) => r.cells.filter((c) => c && c.step).map((c) => [c, i])) : suspectsOf(trace).top.map((x, i) => [x, i])).forEach(([x, i]) => { const file = fileOf(x.step.id), at = nodes.find((n) => n.dataset.go === x.step.id) || nodes.find((n) => n.dataset.go === file) || told && nodes.find((n) => n.dataset.go === told.heir(file)); if (at) held.set(at, unique([...(held.get(at) || []), MARKS[i]])); });
       held.forEach((letters, node) => {
         node.classList.add("doubt");
         const face = node.querySelector(".face"), wide = Number(face.getAttribute("width")), low = Number(face.getAttribute("height")), mark = make("g", { class: "doubt-mark" });
@@ -3836,7 +3867,7 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
   }
   function drawSql() {
     const { kind, id } = flow.view, box = el("lay-code"), made = kind === "column" && answerOf(flow.trace);
-    const mark = flow.mark || (made ? { step: made.step, lines: columnLines(made.step, made.column), name: made.name } : null);
+    const mark = flow.mark || flow.pair && flow.pair.found && markOf(flow.pair.found.rows.find((r) => markOf(r))) || (made ? { step: made.step, lines: columnLines(made.step, made.column), name: made.name } : null);
     const step = mark ? mark.step : kind === "step" ? flow.steps.get(id) : null, told = !mark && kind === "chapter" ? chapterSteps(id) : [], model = step ? modelOf(step.id) : flow.file && kind !== "home" && kind !== "source" ? modelOf(flow.file) : null;
     const shown = model && model.sql;
     el("layers").classList.toggle("no-sql", !shown);
@@ -3860,7 +3891,7 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
 
   function sourcePage(id) {
     const table = tables.get(id), readers = [...flow.steps.values()].filter((s) => inputsOf(s).some((i) => i.node === id));
-    return [h("div", { class: "lay-head" }, tag("source", data.lookup && "Bảng " + homeOf(id)), h("h1", {}, nodeName(id)), about(id).comment && h("p", {}, about(id).comment + "."), data.lookup ? h("p", {}, "Không thấy code nào trong các thư mục đã đọc ghi vào bảng này. Có thể code đó chưa được tải về máy.") : h("p", {}, flow.oracle ? (table ? "Schema " + table.owner + (table.database ? ", database " + table.database : "") + ". " : "") + "Không thấy view hay procedure nào trong thư mục ghi vào bảng này. Dữ liệu có thể được nạp từ chỗ khác." : "Không có file nào trong thư mục tạo ra bảng này, nên chỉ thấy các cột được dùng.")),
+    return [h("div", { class: "lay-head" }, tag("source", data.lookup && "Bảng " + homeOf(id)), h("h1", {}, nodeName(id)), about(id).comment && h("p", {}, about(id).comment + "."), further(id) ? h("p", {}, "Có code ghi vào bảng này, nhưng ở xa hơn hình đang mở. ", link("Mở đường đi của bảng này", () => jump(id))) : data.lookup ? h("p", {}, "Không thấy code nào trong các thư mục đã đọc ghi vào bảng này. Có thể code đó chưa được tải về máy.") : h("p", {}, flow.oracle ? (table ? "Schema " + table.owner + (table.database ? ", database " + table.database : "") + ". " : "") + "Không thấy view hay procedure nào trong thư mục ghi vào bảng này. Dữ liệu có thể được nạp từ chỗ khác." : "Không có file nào trong thư mục tạo ra bảng này, nên chỉ thấy các cột được dùng.")),
       data.lookup ? block("Được đọc ở", "bấm để mở", unique(readers.map((s) => modelOf(s.id).id)).map((x) => h("div", { class: "lay-row" }, pill(x), h("span", { class: "lay-hint" }, homeOf(x) + ", " + readers.filter((s) => modelOf(s.id).id === x).length + " chỗ đọc")))) : block("Được đọc ở", "", readers.map((s) => h("div", { class: "lay-row" }, pill(s.id), h("span", { class: "lay-hint" }, "trong " + nodeName(modelOf(s.id).id))))),
       table && (table.columns.length || !data.lookup) ? block(flow.oracle ? "Các cột" : "Cột được dùng", String(table.columns.length), h("div", { class: "lay-row tight" }, table.columns.map((c) => h("code", { class: "lay-key" }, lower(c.name))))) : "", ...told(id)];
   }
@@ -3980,6 +4011,186 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
       rest.length ? h("details", {}, h("summary", {}, "Còn " + rest.length + " chỗ nữa trên đường đi"), h("ol", {}, rest.map((x) => suspectRow(x, -1)))) : "");
   }
 
+  /* ---------- two columns side by side: where does their code differ? ---------- */
+
+  /* The columns of the first tables that a column is made from, such as "luot_vao.ngay_nap". Two columns may both be called "ngay" and still come from different ones. */
+  function rootsOf(node, name) {
+    const key = resolve(node) + " " + name;
+    if (!flow.roots.has(key)) flow.roots.set(key, unique(follow(node, name).path.filter((p) => p.name !== ROWS && p.name !== "*" && (!p.step || !p.column && !p.step.columns.some((c) => c.how === "star"))).map((p) => short(p.node) + "." + lower(p.name))).sort());
+    return flow.roots.get(key);
+  }
+  /* Where a column is first taken from its table: that is the line to show. */
+  function takenAt(node, name) {
+    const { path } = follow(node, name), at = [...path].reverse().find((p) => p.step && p.column && p.name !== ROWS && p.column.uses.some(([from, used]) => used !== ROWS && !flow.steps.has(resolve(from))));
+    return at && modelOf(at.node).kind !== "TABLE" ? { step: at.step, lines: columnLines(at.step, at.column) } : null;
+  }
+  /* A piece of SQL with every column written as where it first comes from, so that names and aliases do not matter. */
+  function rooted(raw, arm) {
+    const cols = [], inputs = arm.inputs.filter((i) => i.join !== "TRƯỚC ĐÓ"), listed = (i) => (flow.steps.get(resolve(i.node)) || tables.get(i.node) || { columns: [] }).columns;
+    const holder = (alias, name) => {
+      if (alias) return inputs.find((i) => (i.alias || "").toLowerCase() === alias.toLowerCase()) || inputs.find((i) => (i.name || "").split(".").pop().toLowerCase() === alias.toLowerCase());
+      const having = inputs.filter((i) => listed(i).some((c) => c.name === name));
+      if (having.length) return having.length === 1 ? having[0] : null;
+      return inputs.length === 1 && listed(inputs[0]).some((c) => c.how === "star") && !/^([PV]_|SYSDATE|SYSTIMESTAMP|CURRENT_)/.test(name) ? inputs[0] : null;
+    };
+    const text = flat(raw).split(/('[^']*')/).map((part, k) => (k % 2 ? part : part.replace(/(?<![\w.{:$])(?:(\w+)\.)?([A-Za-z_]\w*)(?!\w|\s*\(|\.|\})/g, (all, alias, word) => {
+      if (!alias && WORDS.has(word.toUpperCase())) return lower(all);
+      const name = word.toUpperCase(), from = holder(alias, name), roots = from ? rootsOf(from.node, name) : [];
+      if (!from || !roots.length) return lower(word);
+      cols.push({ name: lower(word), roots, node: from.node });
+      return "\u2039" + roots.join("|") + "\u203a";
+    }).toLowerCase())).join("");
+    return { sig: text.replace(/\s+/g, ""), cols };
+  }
+  const isDay = (roots) => roots.length > 0 && roots.every((r) => /(^|_)(date|day|ngay|dt|dtm|time|dtime|luc|gio|ts|thang|tuan|month|week)(_|$)/i.test(r.split(".").pop()));
+  const madeFrom = (col) => (col.roots.length === 1 && col.roots[0].split(".").pop() === col.name ? "" : " \u2190 " + names(col.roots, 2));
+
+  /* Everything on the way of a column that decides its value, one fact each. Two facts are the same when their "sig" is. */
+  function factsOf(trace) {
+    const out = [], add = (kind, sig, text, step, lines, more) => { if (!out.some((x) => x.kind === kind && x.sig === sig)) out.push({ kind, sig, text, step, lines, ...more }); };
+    const steps = unique(trace.path.map((p) => p.step).filter(Boolean)).filter((s) => s.verb !== "delete" && modelOf(s.id).kind !== "TABLE");
+    trace.path.filter((p) => !p.step && !/^FILE\./.test(p.node)).forEach((p) => add("source", short(p.node), short(p.node), null, []));
+    [...trace.path].reverse().filter((p) => p.step && p.name !== ROWS && p.column && p.column.how === "calc").forEach((p) => {
+      const forms = [...new Map(p.column.exprs.map((x, i) => [flat(x), p.step.arms[i] || p.step.arms[0]])).entries()], repair = p.step.verb === "update";
+      const words = forms.length > 1 ? "có " + forms.length + " cách tính tuỳ trường hợp" : perGroup(inWords(forms[0][0], forms[0][1], 90), p.step).replace(/, tính riêng theo .*$/, "");
+      add(repair ? "repair" : "formula", forms.map(([x, arm]) => rooted(x, arm).sig).sort().join(" ; ") + (repair ? wheresOf(p.step).map((w) => rooted(w, p.step.arms[0]).sig).join() : ""), words, p.step, columnLines(p.step, p.column), { raw: cut(unique(forms.map(([x]) => x)).join("; "), 160) });
+    });
+    // A joined table that gives this number no value still changes a SUM or COUNT made afterwards, when it doubles rows.
+    const grows = trace.path.filter((p) => p.step && p.column && p.column.how === "calc" && /\b(SUM|AVG)\s*\(|\bCOUNT\s*\(\s*(?!DISTINCT)/i.test(p.column.exprs.join(" "))).map((p) => p.node), added = (id) => grows.some((x) => x === id || leads(trace, id, x));
+    steps.forEach((step) => {
+      if (step.arms.length > 1 && step.verb !== "update") add("union", String(step.arms.length), "gộp dòng của " + step.arms.length + " phần", step, linesWith(step, ["union"]));
+      if (step.arms.some((a) => a.distinct)) add("twins", "distinct", "bỏ dòng trùng", step, linesWith(step, ["distinct"]));
+      if (step.verb !== "update") step.arms.forEach((arm) => {
+        const here = arm.inputs.map((i) => (i.alias || "").toLowerCase()).filter(Boolean), joined = (w) => { const sides = compare(flat(w)); return sides && sides[1] === "=" && sides.filter((_, k) => k !== 1).every((x) => /^\w+\.\w+$/.test(x) && here.includes(x.split(".")[0].toLowerCase())); };
+        explainAll(arm.where.map((w) => w.replace(/^\s*1\s*=\s*1\s+AND\s+/i, "")).filter((w) => !joined(w))).forEach((o) => {
+          const { sig, cols } = rooted(o.raw, arm), first = firstOnly(o.raw, arm), origin = cols.length && unique(cols.map((c) => c.name)).length === 1 ? madeFrom(cols[0]) : "";
+          add("filter", sig, first ? first.replace(/^Tức là /, "") : (o.said ? named(o.said[0], arm).replace(/^\w+\.(?=\w+$)/, "") + " " + named(o.said[1], arm) : cut(named(flat(o.raw), arm), 90)) + (origin ? " (" + origin.trim().replace("\u2190", "gốc:") + ")" : ""), step, linesWith(step, o.raw.split("\nAND ")), { mask: sig.replace(/\u2039[^\u203a]*\u203a/g, "\u2039\u203a"), raw: flat(o.raw), roots: unique(cols.flatMap((c) => c.roots)).sort() });
+        });
+        arm.inputs.filter(isJoin).filter((i) => i.join !== "MERGE" && i.on && i.on.length).forEach((i) => {
+          const all = !/LEFT|FULL/.test(i.join);
+          const idle = !all && !trace.reached.has(resolve(i.node)) && !added(step.id); // brings columns that this number does not use
+          const from = unique(follow(i.node, ROWS).path.filter((p) => !p.step).map((p) => short(p.node))).sort().join(), { keys, fixed } = joinKeys(i);
+          add("join", [all, from, ...i.on.map((x) => rooted(x, arm).sig.split("=").sort().join("=")).sort()].join(" "), (all ? "chỉ giữ dòng có trong " : "ghép thêm ") + short(i.node) + (keys.length ? " theo " + names(keys.map(lower), 4) : "") + (fixed.length ? ", chỉ với " + names(fixed.map(lower), 2) : ""), step, linesWith(step, ["join " + i.name, "join " + (i.name || "").split(".").pop(), "'" + i.name + "')", ...i.on]).slice(0, 1), { from, all, idle, raw: i.on.map(flat).join(" và ") });
+        });
+      });
+    });
+    return out;
+  }
+  /* What one row of the last grouping stands for, with the origin of every key. */
+  function grainOf(trace) {
+    const step = unique(trace.path.map((p) => p.step).filter(Boolean)).find((s) => s.arms.length === 1 && groupsRows(s) && s.verb !== "delete");
+    if (!step) return null;
+    const arm = step.arms[0], raw = arm.groupBy.map(flat), known = step.keys || [];
+    const keys = (known.length ? known : raw).map((k) => { const name = k.split(".").pop().toUpperCase(), own = step.columns.find((c) => c.name === name); return own ? { name: lower(name), roots: rootsOf(step.id, name), node: step.id } : { name: lower(named(k, arm)), roots: unique(rooted(k, arm).cols.flatMap((c) => c.roots)).sort(), node: "" }; });
+    return { step, keys, lines: linesWith(step, ["group by"]) };
+  }
+  /* The places where two columns are made in different ways, the most telling first. A row holds what each side does; null means it does no such thing. */
+  function contrast(a, b) {
+    const A = factsOf(a), B = factsOf(b), rows = [];
+    // Said in the same words but written differently: then the code itself is shown.
+    const put = (score, title, x, y) => rows.push({ score, title, cells: x && y && x.text === y.text && x.raw && y.raw ? [{ ...x, text: x.raw }, { ...y, text: y.raw }] : [x || null, y || null], at: rows.length });
+    // When only the first table differs, that is one difference, not one for every place where it is used.
+    const [goneA, goneB] = [[A, B], [B, A]].map(([X, Y]) => X.filter((x) => x.kind === "source" && !Y.some((y) => y.kind === "source" && y.sig === x.sig)).map((x) => x.sig)), swap = goneA.length === 1 && goneB.length === 1;
+    const alike = (root) => (swap && root.startsWith(goneB[0] + ".") ? goneA[0] + root.slice(goneB[0].length) : root), sorted = (list) => list.map(alike).sort();
+    if (swap) B.filter((x) => x.kind !== "source").forEach((x) => {
+      x.sig = x.sig.replace(/\u2039([^\u203a]*)\u203a/g, (_, roots) => "\u2039" + sorted(roots.split("|")).join("|") + "\u203a");
+      if (x.from) { const from = x.from.split(",").map((t) => (t === goneB[0] ? goneA[0] : t)).sort().join(); x.sig = x.sig.replace(" " + x.from + " ", " " + from + " "); x.from = from; }
+    });
+    const alone = (kind, X, Y) => X.filter((x) => x.kind === kind && !Y.some((y) => y.kind === kind && y.sig === x.sig)), same = A.filter((x) => !x.idle && B.some((y) => y.kind === x.kind && y.sig === x.sig));
+    const pairUp = (left, right, fit) => {
+      const all = left.flatMap((x) => right.map((y) => [fit(x, y), x, y])).filter(([n]) => n > 0).sort((p, q) => q[0] - p[0]), used = new Set(), pairs = [];
+      all.forEach(([, x, y]) => { if (!used.has(x) && !used.has(y)) { used.add(x).add(y); pairs.push([x, y]); } });
+      return [...pairs, ...left.filter((x) => !used.has(x)).map((x) => [x, null]), ...right.filter((y) => !used.has(y)).map((y) => [null, y])];
+    };
+    const equal = (x, y) => x.join() === sorted(y).join();
+    pairUp(alone("filter", A, B), alone("filter", B, A), (x, y) => (x.roots.length && equal(x.roots, y.roots) ? 3 : isDay(x.roots) && isDay(y.roots) ? 2 : x.mask === y.mask && x.roots.length && y.roots.length ? 1 : 0)).forEach(([x, y]) => {
+      const both = x && y, days = both && isDay(x.roots) && isDay(y.roots) && !equal(x.roots, y.roots);
+      // A period or "is there a value" on one side only says less than a rule such as "blocked = 0".
+      const one = x || y, weak = /isnotnull$/.test(one.sig) || isDay(one.roots) && /[<>]/.test(one.sig), by = (c) => ({ ...c, text: "theo " + names(c.roots, 2) + ": " + c.text.replace(/ \(gốc: [^()]*\)$/, "") });
+      if (days) return put(100, "Lọc ngày theo cột khác nhau", by(x), by(y));
+      return put(both ? 95 : weak ? 66 : 85, both ? "Lọc khác nhau" : "Chỉ một bên có lọc", x, y);
+    });
+    const ga = grainOf(a), gb = grainOf(b);
+    if (ga && gb) {
+      const match = (k, list) => list.find((o) => o.roots.length && (equal(o.roots, k.roots) || equal(k.roots, o.roots))) || list.find((o) => o.name === k.name), left = ga.keys.filter((k) => !match(k, gb.keys)), right = gb.keys.filter((k) => !match(k, ga.keys));
+      ga.keys.map((k) => [k, match(k, gb.keys)]).concat(left.length === 1 && right.length === 1 && isDay(left[0].roots) && isDay(right[0].roots) ? [[left[0], right[0]]] : []).filter(([x, y]) => y && x.roots.length && y.roots.length && !equal(x.roots, y.roots)).forEach(([x, y]) => {
+        if (rows.some((r) => r.cells[0] && r.cells[1] && equal(r.cells[0].roots || [], x.roots) && equal(r.cells[1].roots || [], y.roots))) return;
+        const cell = (k, g) => ({ kind: "key", text: k.name + (madeFrom(k) || " \u2190 " + k.roots[0]), ...((k.node && takenAt(k.node, k.name.toUpperCase())) || { step: g.step, lines: g.lines }), roots: k.roots });
+        put(isDay(x.roots) && isDay(y.roots) ? 98 : 72, isDay(x.roots) && isDay(y.roots) ? "Ngày lấy từ cột khác nhau" : "Cột " + x.name + " lấy từ nơi khác nhau", cell(x, ga), cell(y, gb));
+      });
+      if (left.length !== right.length || left.length > 1 || left.length === 1 && !(isDay(left[0].roots) && isDay(right[0].roots))) if (left.length || right.length) put(80, "Một dòng là gì", ...[ga, gb].map((g) => ({ kind: "grain", text: "một bộ " + names(g.keys.map((k) => k.name), 6), step: g.step, lines: g.lines })));
+    } else if (ga || gb) put(80, "Chỉ một bên gom nhóm", ...[ga, gb].map((g) => g && { kind: "grain", text: "gom thành một dòng cho mỗi bộ " + names(g.keys.map((k) => k.name), 6), step: g.step, lines: g.lines }));
+    const fa = A.filter((x) => x.kind === "formula"), fb = B.filter((x) => x.kind === "formula"), oa = alone("formula", A, B), ob = alone("formula", B, A);
+    if (oa.length || ob.length) { const cell = (list, own) => (list.length ? { ...(own[0] || list[0]), text: list.length > 3 ? names(list.map((x) => x.text), 3) + " bước nữa" : list.map((x) => x.text).join("; rồi ") } : { kind: "formula", text: "lấy nguyên, không qua công thức", step: null, lines: [] }); put(fa.length && fb.length && oa.length && ob.length ? 90 : 74, oa.length && ob.length || !fa.length || !fb.length ? "Công thức khác nhau" : "Một bên tính thêm bước", cell(fa, oa), cell(fb, ob)); }
+    pairUp(alone("join", A, B), alone("join", B, A), (x, y) => (x.from === y.from ? 1 : 0)).filter(([x, y]) => x && !x.idle || y && !y.idle).forEach(([x, y]) => put((x || y).all || y && y.all ? 76 : 60, x && y ? "Ghép bảng khác nhau" : "Chỉ một bên ghép bảng", x, y));
+    pairUp(alone("repair", A, B), alone("repair", B, A), () => 1).forEach(([x, y]) => put(70, x && y ? "Sửa lại khác nhau" : "Chỉ một bên sửa lại sau", x && { ...x, text: "sửa thành " + x.text.replace(/^luôn bằng /i, "") }, y && { ...y, text: "sửa thành " + y.text.replace(/^luôn bằng /i, "") }));
+    const sa = alone("source", A, B), sb = alone("source", B, A), list = (own, all) => (all.length ? { kind: "source", text: names(all.map((x) => x.text), 4), step: null, lines: [] } : null);
+    if (sa.length || sb.length) put(sa.length && sb.length && !same.some((x) => x.kind === "source") ? 97 : 62, "Bảng gốc khác nhau", list(sa, A.filter((x) => x.kind === "source")), list(sb, B.filter((x) => x.kind === "source")));
+    ["twins", "union"].forEach((kind) => pairUp(alone(kind, A, B), alone(kind, B, A), () => 1).forEach(([x, y]) => put(kind === "twins" ? 56 : 40, kind === "twins" ? "Chỉ một bên bỏ dòng trùng" : "Gộp dòng khác nhau", x, y)));
+    rows.sort((x, y) => y.score - x.score || x.at - y.at);
+    return { rows, same };
+  }
+  /* Parts of the way that could not be read: there the two may differ without a word about it. */
+  const unreadOn = (trace) => unique(trace.path.filter((p) => p.step && (p.step.unread || p.column && p.column.unsure) || !p.step && /^FILE\./.test(p.node)).map((p) => (p.step ? modelOf(p.node).name : short(p.node))));
+  const further = (id) => !!data.lookup && (data.lookup.further || []).includes(id);
+  const joinTraces = (a, b) => ({ start: a.start, column: a.column, reached: new Map([...new Set([...a.reached.keys(), ...b.reached.keys()])].map((id) => [id, new Set([...(a.reached.get(id) || []), ...(b.reached.get(id) || [])])])), lines: new Map([...a.lines, ...b.lines]), path: [...a.path, ...b.path] });
+  const markOf = (row) => { const cell = row && row.cells.find((c) => c && c.step); return cell ? { step: cell.step, lines: cell.lines, name: row.title } : null; };
+  const sideNames = ({ a, b }) => { const [x, y] = [a, b].map((t) => modelOf(t.start)); return x === y ? [lower(a.column), lower(b.column)] : x.name === y.name ? [fullName(x), fullName(y)] : [x.name, y.name]; };
+
+  const saysOf = (row, sides) => row.title.replace("một bên", sides[row.cells[0] ? 0 : 1]);
+
+  function pairPage() {
+    const { a, b, other } = flow.pair, there = modelOf(other), cols = flow.steps.get(other).columns.filter((c) => c.name !== "*"), go = (name) => open("compare", a.start, a.column, other, name);
+    const head = (...body) => h("div", { class: "lay-head" }, h("span", { class: "count" }, "So hai cột"), ...body);
+    if (!b) return [head(h("h1", {}, "Chọn cột của " + there.name), h("p", {}, "để so với ", h("code", {}, lower(a.column)), " của ", pill(modelOf(a.start).id))), cols.length ? h("div", { class: "lay-row tight" }, cols.map((c) => h("button", { class: "lay-key", onclick: () => go(c.name) }, lower(c.name)))) : h("p", {}, "Không thấy cột nào của bảng này trong code đã đọc.")];
+    const { rows, same } = flow.pair.found, sides = sideNames(flow.pair), blind = unreadOn(flow.trace), far = unique(flow.trace.path.filter((p) => !p.step && further(p.node)).map((p) => p.node)), top = rows[0];
+    const cell = (c, i) => h(c && c.step ? "button" : "div", { class: "side" + (c ? "" : " none"), ...(c && c.step ? { onclick: (event) => { flow.mark = { step: c.step, lines: c.lines, name: sides[i] }; drawSql(); document.querySelectorAll(".lay-pair .side").forEach((n) => n.classList.toggle("on", n === event.currentTarget)); } } : {}) },
+      h("span", {}, c ? c.text : "không có"), c && c.step ? h("small", {}, modelOf(c.step.id).name + ", dòng " + ((c.lines[0] || [c.step.line])[0] + (modelOf(c.step.id).offset || 0))) : "");
+    const line = (row, i) => h("li", {}, h("b", { class: "what" }, i >= 0 && i < 3 ? h("span", { class: "dot" }, MARKS[i]) : "", saysOf(row, sides)), h("div", { class: "two" }, row.cells.map(cell)));
+    const first = rows.slice(0, 5), rest = rows.slice(5);
+    return [head(h("h1", {}, lower(a.column) + (a.column === b.column ? "" : " và " + lower(b.column))),
+      h("div", { class: "two names" }, h("div", {}, pill(modelOf(a.start).id), h("code", {}, lower(a.column))), h("div", {}, pill(there.id), h("select", { "aria-label": "Chọn cột để so", onchange: (event) => go(event.target.value) }, cols.map((c) => h("option", { value: c.name, selected: c.name === b.column }, lower(c.name))))))),
+    h("p", { class: "lay-gist" }, h("b", {}, "Tóm lại: "), top ? ["khác ", h("b", {}, rows.length + " chỗ"), ". ", rows.length > 1 ? "Xem trước: " : "", h("b", {}, (x => x[0].toLowerCase() + x.slice(1))(saysOf(top, sides))), "."] : "không thấy chỗ nào khác trong code. Nếu số vẫn lệch, hãy so giờ chạy và ngày dữ liệu của hai bên."),
+    blind.length ? h("p", { class: "lay-warn" }, h("b", {}, "Chưa so được hết. "), "Tool không đọc rõ phần ở " + names(blind, 3) + ", hai bên có thể còn khác ở đó.") : "",
+    far.length ? h("p", { class: "lay-warn" }, h("b", {}, "Mới so tới " + names(far.map(short), 3) + ". "), "Trước đó còn code nữa, ở xa nên chưa đọc. Bấm để mở: ", far.slice(0, 3).map((x, i) => [i ? ", " : "", link(short(x), () => jump(x))]).flat(), ".") : "",
+    first.length ? h("section", { class: "lay-doubts lay-pair" }, h("div", { class: "two heads" }, sides.map((x) => h("b", {}, x))), h("ol", {}, first.map(line)), rest.length ? h("details", {}, h("summary", {}, "Còn " + rest.length + " chỗ khác nữa"), h("ol", {}, rest.map((r) => line(r, -1)))) : "") : "",
+    same.length ? h("details", { class: "lay-deep" }, h("summary", {}, "Giống nhau " + same.length + " điểm"), h("ul", {}, same.map((x) => h("li", {}, { source: "Bảng gốc ", formula: "Công thức: ", filter: "Lọc: ", join: "", union: "", twins: "", repair: "Sửa lại: " }[x.kind] + x.text)))) : "",
+    h("p", { class: "lay-hint" }, "Tool chỉ so code, không thấy dữ liệu. Chỗ khác nhau chưa chắc là lý do số lệch, hãy kiểm từng chỗ.")];
+  }
+  /* The comparison as plain text, to send to whoever owns the other table. */
+  function sidesText() {
+    const { a, b, found } = flow.pair, sides = sideNames(flow.pair), at = (c) => (c ? c.text + (c.step ? " [" + modelOf(c.step.id).name + ", dòng " + ((c.lines[0] || [c.step.line])[0] + (modelOf(c.step.id).offset || 0)) + "]" : "") : "không có");
+    return ["So " + modelOf(a.start).name + "." + lower(a.column) + " với " + modelOf(b.start).name + "." + lower(b.column) + ": " + (found.rows.length ? "khác " + found.rows.length + " chỗ" : "không thấy chỗ khác trong code"), ...found.rows.map((r, i) => "\n" + (i + 1) + ". " + saysOf(r, sides) + "\n   - " + sides[0] + ": " + at(r.cells[0]) + "\n   - " + sides[1] + ": " + at(r.cells[1]))].join("\n");
+  }
+  /* Choose the other column: those of the same name are offered at once, any other table by its name. */
+  function pairPicker() {
+    const { start, column, reached } = flow.trace, mine = modelOf(start), box = h("div", { class: "lay-pick", hidden: true }), list = h("div", { class: "lay-pick-list" });
+    const near = [...flow.models.values()].filter((m) => m !== mine && resultOf(m) && !["PROCEDURE", "TRIGGER", "FUNCTION", "SCRIPT", "NOTEBOOK"].includes(m.kind) && resultOf(m).columns.some((c) => c.name === column)).sort((x, y) => reached.has(x.result) - reached.has(y.result) || nearness(x.id) - nearness(y.id)).slice(0, 5);
+    const row = (name, note, home, go) => h("button", { class: "lay-pick-row", onclick: go }, h("b", {}, name), h("small", {}, note), badge(home));
+    const offer = () => list.replaceChildren(...(near.length ? [h("small", {}, "Cũng có cột " + lower(column) + ":"), ...near.map((m) => row(m.name, about(m.id).comment || m.says || "", laneOf(m.id), () => open("compare", start, column, m.result, column)))] : [h("small", {}, "Gõ tên bảng cần so.")]));
+    const choose = (x) => {
+      const path = x.id.split(":").slice(1).join(":"), here = [path, "HADOOP." + path, "DBT." + path.split(".").pop()].find((id) => flow.models.has(id));
+      if (here) { const to = modelOf(here).result, has = flow.steps.get(to).columns.some((c) => c.name === column); return open("compare", start, column, to, has ? column : "?"); }
+      if (!x.writers) return toast("Không thấy code ghi bảng này, nên chưa so được.", true);
+      toast("Đang đọc code của " + lower(x.name) + "…");
+      location.href = "/?" + new URLSearchParams({ t: ["PROCEDURE", "TRIGGER", "FUNCTION", "SCRIPT", "NOTEBOOK"].includes(mine.kind) ? data.lookup.start : mine.id, v: x.id }) + "#" + ["compare", start, column, "@", column].map(encodeURIComponent).join("/");
+      return null;
+    };
+    let asked = "";
+    const input = h("input", { type: "search", class: "lay-filter", placeholder: "Tên bảng cần so, ví dụ bảng của đội core", "aria-label": "Tên bảng cần so", oninput: async (event) => {
+      const term = asked = event.target.value.trim();
+      if (!term) return offer();
+      try {
+        const got = (await (await fetch("/api/search?" + new URLSearchParams({ q: term }))).json()).filter((x) => x.type === "table");
+        if (asked === term) list.replaceChildren(...(got.length ? got.slice(0, 8).map((x) => row(lower(x.name), x.comment || (x.writers ? "" : "không thấy code ghi bảng này"), homeOfLine(x), () => choose(x))) : [h("small", {}, "Không thấy bảng này trong code đã đọc.")]));
+      } catch { toast("Oragraph đã tắt. Mở lại bằng lệnh lookup.", true); }
+      return null;
+    } });
+    box.append(input, list);
+    offer();
+    return [h("button", { class: "lay-turn lay-versus", onclick: () => { box.hidden = !box.hidden; if (!box.hidden) input.focus(); } }, "So với cột khác"), box];
+  }
+
   function tracePage() {
     const suspects = data.lookup ? suspectsOf(flow.trace) : null;
     const trace = flow.trace, ends = unique(trace.path.filter((p) => !p.step).map((p) => p.node)), byNode = new Map(), out = [], rows = trace.path.some((p) => p.name === ROWS);
@@ -4021,7 +4232,7 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
     });
     if (list) flush();
     return [h("div", { class: "lay-head" }, h("span", { class: "count" }, "Truy nguồn cột"), h("h1", {}, columnText(trace.column)),
-      h("p", {}, "Cột của ", pill(modelOf(trace.start).id), ends.length && !gist ? [" Lấy từ ", ...ends.map((id) => pill(id))] : "")),
+      h("p", {}, "Cột của ", pill(modelOf(trace.start).id), ends.length && !gist ? [" Lấy từ ", ...ends.map((id) => pill(id))] : ""), data.lookup ? pairPicker() : ""),
     unclear.length ? h("div", { class: "lay-warn" }, h("b", {}, "Chưa rõ cột thuộc bảng nào. "), "Code không ghi tên bảng trước cột, nên tool không đoán.", h("ul", {}, unclear.slice(0, 6).map(([name, nodes, at]) => h("li", {}, h("code", {}, lower(name)), nodes.length ? [" có thể ở ", ...nodes.map((x, i) => [i ? " hoặc " : "", link(short(x), () => openNode(x))]).flat()] : " không thấy trong bảng nào", ", trong " + modelOf(at).name))), "Xuất thêm columns.csv (câu 01_columns.sql) thì tool tự xác định được.") : "",
     gist, suspects ? doubtBlock(suspects) : "", steps, h("div", { class: "lay-answer" }, made ? [h("p", { class: "part" }, steps ? (data.lookup ? (fixed ? "Bước tính sau cùng, trước chỗ sửa lại" : "Bước tính sau cùng") : "Bước gần kết quả nhất") : "Được tính ở"), h("div", { class: "lay-row" }, stepPill(made.node, modelOf(made.node).name)), formulaCard(made.step, made.column, true), others.length ? h("p", { class: "lay-hint others" }, "Ngoài ra cột này còn được " + (others.every((x) => x.step.verb === "update") ? "sửa" : "tính") + " ở: ", others.slice(0, 5).map((x, i) => [i ? ", " : "", link(modelOf(x.step.id).name + ", bước " + numberOf(x.step), () => openNode(x.step.id))]).flat(), ".") : ""] : unclear.length && !ends.length ? ""  : gist ? "" : h("p", {}, ends.some((x) => /^FILE\./.test(x)) ? "Chưa rõ công thức. Cột này đi qua " + names(ends.filter((x) => /^FILE\./.test(x)).map(short), 3) + " trong file Python, phần tính ở đó tool không đọc được. Hãy xem code." : ends.length ? "Cột này lấy nguyên từ bảng nguồn, không qua công thức nào." : "Không thấy chỗ nào trong thư mục ghi giá trị cho cột này.")),
     filters,
@@ -4040,12 +4251,13 @@ summary { cursor: pointer; color: var(--accent); font-size: 11.5px; }
         choose("Chọn bước", inside, model.guide && model.guide.chapters.length ? [["", "Cả file, " + model.guide.chapters.length + " chặng"], ...model.guide.chapters.flatMap((c, i) => [[model.id + "#@" + i, "Chặng " + (i + 1) + ": " + c.title], ...every.filter(([, , s]) => c.steps.includes(s.name)).map(([x, text, s]) => [x, "\u2003" + (storyOf(s) ? text.split(" ")[0] + " " + storyOf(s).title : text)])])] : [["", (model.kind ? "Cả " + kindOf(model) : "Cả file") + ", " + model.steps.length + " bước"], ...every.map(([x, text, s]) => [x, storyOf(s) ? text.split(" ")[0] + " " + storyOf(s).title : text])], (x) => (x ? openNode(x) : open("file", model.id)))]));
     }
     if (kind === "source") bar.push(sep(), h("span", {}, nodeName(id)));
-    if (kind === "column") bar.push(sep(), h("span", {}, "cột " + columnText(flow.view.column)));
+    if (kind === "column") bar.push(sep(), h("span", {}, flow.pair ? "so hai cột" : "cột " + columnText(flow.view.column)));
     if (data.lookup && !isStart() && ["file", "source"].includes(kind)) bar.push(forAI(id));
-    if (data.lookup && kind === "column" && flow.trace) bar.push(forAI(modelOf(flow.trace.start).id + "." + flow.trace.column));
+    if (flow.pair && flow.pair.b) bar.push(h("button", { class: "lay-turn ai", title: "Dán vào tin nhắn để gửi cho người giữ bảng kia", onclick: () => copy(sidesText(), "Đã chép kết quả so") }, "Chép kết quả so"));
+    else if (data.lookup && kind === "column" && flow.trace) bar.push(forAI(modelOf(flow.trace.start).id + "." + flow.trace.column));
     if (data.lookup && flow.models.size && !isStart()) bar.push(h("button", { class: "lay-turn save" + (bar.some((x) => x.classList && x.classList.contains("ai")) ? "" : " ai"), title: "Lưu sơ đồ thành file PNG để gửi hoặc dán vào tài liệu", onclick: saveMap }, "Lưu hình"));
     el("lay-crumb").replaceChildren(...bar);
-    const page = isStart() ? startPage() : isAnswer() ? answerPage(id) : (kind === "file" ? filePage(flow.models.get(id)) : kind === "step" ? stepPage(flow.steps.get(id)) : kind === "chapter" ? chapterPage(id) : kind === "source" ? sourcePage(id) : kind === "column" ? tracePage() : flow.oracle && !(data.lookup && flow.models.size && [...flow.models.values()].every((m) => !m.kind)) ? oracleHome() : homePage());
+    const page = isStart() ? startPage() : isAnswer() ? answerPage(id) : (kind === "file" ? filePage(flow.models.get(id)) : kind === "step" ? stepPage(flow.steps.get(id)) : kind === "chapter" ? chapterPage(id) : kind === "source" ? sourcePage(id) : kind === "column" ? (flow.pair ? pairPage() : tracePage()) : flow.oracle && !(data.lookup && flow.models.size && [...flow.models.values()].every((m) => !m.kind)) ? oracleHome() : homePage());
     el("lay-page").replaceChildren(...page.flat(3).filter(Boolean));
     if (top) read.scrollTop = el("layers").scrollTop = 0;
     drawSql();

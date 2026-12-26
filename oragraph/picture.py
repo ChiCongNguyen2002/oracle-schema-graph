@@ -95,12 +95,12 @@ def queries(text: str) -> list[tuple[str, int, str]]:
 
 
 class Picture:
-    def __init__(self, catalog: Catalog, start: str = "", front: bool = False):
-        """front: the first page, which shows the surroundings of start without opening it."""
-        self.catalog, self.start, self.front = catalog, start, front
+    def __init__(self, catalog: Catalog, start: str = "", front: bool = False, versus: str = ""):
+        """front: the first page, which shows the surroundings of start without opening it. versus: a second table that must be there too."""
+        self.catalog, self.start, self.front, self.versus = catalog, start, front, versus
         programs = catalog.programs.values()
         self.whole = len(programs) <= MAX_PROGRAMS and sum(p.lines for p in programs) <= MAX_LINES
-        chosen = list(programs) if self.whole else self.around(start) if start else []
+        chosen = list(programs) if self.whole else list({p.id: p for x in (start, versus) if x for p in self.around(x)}.values()) if start else []
         self.tables: dict[str, dict] = {}
         self.pages: dict[str, dict] = {}
         self.warnings: list[str] = []
@@ -129,7 +129,8 @@ class Picture:
                 self.add_words(p, self.pages[p.id])
         self.fill_tables()
         if not self.whole:
-            self.keep_near()
+            near = [self.near_to(x) for x in (start, versus) if x]
+            self.pages = {i: page for i, page in self.pages.items() if any(i in kept for kept in near)}
 
     def around(self, start: str) -> list[Program]:
         """What the big picture shows, as far as it can be read in a moment."""
@@ -333,20 +334,21 @@ class Picture:
 
     # ---------- only what belongs to the question ----------
 
-    def opening(self) -> str:
+    def opening(self, start: str = "") -> str:
         """The page to open first."""
-        if not self.start:
+        start = start or self.start
+        if not start:
             return ""
-        if self.start in self.catalog.tables:
-            at = self.node(self.start)
+        if start in self.catalog.tables:
+            at = self.node(start)
             return f"file/{at}" if at in self.pages else f"source/{at}"
-        p = self.catalog.programs[self.start]
+        p = self.catalog.programs[start]
         said = {name for c in self.catalog.callers(p.id) for name in c.called[p.id]}
         own = sorted(self.own_pages(p) or [self.pages[p.id]] if p.id in self.pages or self.own_pages(p) else [],
                      key=lambda x: (x["name"].upper() not in said, not any("calls" in s for s in x["steps"]), -len(x["steps"])))
         return f"file/{own[0]['id']}" if own else ""
 
-    def keep_near(self) -> None:
+    def near_to(self, start: str) -> set[str]:
         home = {s["id"]: i for i, page in self.pages.items() for s in page["steps"]}
         ups, downs, callers = defaultdict(set), defaultdict(set), defaultdict(set)
         for i, page in self.pages.items():
@@ -358,7 +360,7 @@ class Picture:
                         downs[at].add(i)
                 if step.get("calls") in self.pages:
                     callers[step["calls"]].add(i)
-        first = self.opening().partition("/")[2]
+        first = self.opening(start).partition("/")[2]
         kept = [first] if first in self.pages else sorted(downs[first]) or [i for i, page in self.pages.items() if any(x["node"] == first for s in page["steps"] for a in s["arms"] for x in a["inputs"])]
         kept = kept[:12]
         below = list(dict.fromkeys(d for i in kept for d in sorted(downs[i])))[:8]
@@ -371,7 +373,7 @@ class Picture:
                     queue.append(one)
         for one in below:
             kept += [x for x in [one, *[d for d in sorted(downs[one]) if self.pages[d].get("kind") == "TABLE"][:2]] if x not in kept][:max(0, MAX_PAGES - len(kept))]
-        self.pages = {i: page for i, page in self.pages.items() if i in set(kept)}
+        return set(kept)
 
     def json(self) -> dict:
         catalog, shown, near = self.catalog, {}, "" if self.start and not self.front else self.start or self.catalog.example()
@@ -381,8 +383,11 @@ class Picture:
                 notes = [{k: n[k] for k in ("title", "text", "own")} for n in catalog.notes_about(key, 4)] if self.whole or key == self.start else []
                 if entry.comment or notes:
                     shown[at] = {"comment": entry.comment, "notes": notes}
+        # Tables that some code does fill, but too far away to be read for this picture.
+        read = {i["node"] for page in self.pages.values() for s in page["steps"] for a in s["arms"] for i in a["inputs"]} - set(self.pages)
+        further = sorted({at for at, e in ((self.node(k), e) for k, e in catalog.tables.items() if e.writers) if at in read and not any(w in self.pages for w in e.writers)})
         return {"tables": list(self.tables.values()), "relations": [], "objects": [], "warnings": self.warnings, "pipelines": list(self.pages.values()), "live": True,
-                "lookup": {"start": "" if self.front else self.start, "open": "" if self.front else self.opening(), "near": self.node(near) if near else "", "whole": self.whole, "about": shown, **summary(catalog)}}
+                "lookup": {"start": "" if self.front else self.start, "open": "" if self.front else self.opening(), "versus": self.node(self.versus) if self.versus in catalog.tables else "", "near": self.node(near) if near else "", "whole": self.whole, "further": further, "about": shown, **summary(catalog)}}
 
 
 def summary(catalog: Catalog) -> dict:

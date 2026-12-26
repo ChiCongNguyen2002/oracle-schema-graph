@@ -20,10 +20,10 @@ Phần còn lại bạn cần hiểu là **nghiệp vụ**, vì code không nói
 | **JupyterLab** | Tải thư mục `.py`, `.ipynb` | Máy vào được JupyterLab |
 | **Hadoop** | Không cần lấy gì. Bảng Hadoop hiện ra từ code dbt và Python đọc nó | |
 
-**Bước 1. Xuất proc từ Oracle (làm một lần).** Tạo câu SQL, thay `TEN_SCHEMA` bằng schema của bạn, nhiều schema thì cách nhau bằng dấu cách:
+**Bước 1. Xuất proc từ Oracle (làm một lần).** Tạo câu SQL lấy mọi schema tài khoản của bạn xem được. Chỉ muốn vài schema thì ghi tên chúng sau chữ `queries`:
 
 ```
-py -m oragraph queries TEN_SCHEMA --out sql-can-chay
+py -m oragraph queries --out sql-can-chay
 ```
 
 Mở `04_source.sql` bằng SQL Developer, bấm F9, chuột phải vào kết quả, chọn Export, định dạng csv, tên file `source.csv`. File này thay cho hàng nghìn file proc tải lẻ.
@@ -49,6 +49,7 @@ Lần sau chỉ cần `py -m oragraph lookup`. Lúc này không cần mạng cô
 | Proc này làm gì? | Tên proc, cả proc nằm trong package | Từng bước, SQL bên cạnh |
 | Một cột tính ra sao? | Mở bảng, bấm tên cột | Công thức |
 | Số bị lệch thì kiểm ở đâu? | Mở bảng, bấm tên cột | Tối đa 3 chỗ nên kiểm trước, đánh dấu A, B, C |
+| Khác cột của bảng khác ở đâu? | Mở cột, bấm **So với cột khác** | Từng chỗ khác, hai bên cạnh nhau |
 
 Không nhớ tên thì gõ một phần. Khi proc trên Oracle thay đổi, xuất lại `source.csv` rồi bấm **Đọc lại code**.
 
@@ -73,6 +74,15 @@ Hình của một bảng chỉ giữ đường chính cho dễ nhìn. Chương t
 Nét liền là lấy dữ liệu, nét chấm là chương trình này gọi chương trình kia chạy. Nút **Lưu hình** lưu sơ đồ thành file PNG, nút **Chép tóm tắt cho AI** chép vài dòng chữ thay cho cả file code.
 
 Lời mô tả trên ô, ví dụ "Mỗi sáng: lấy lượt đăng nhập từ Hadoop", lấy nguyên từ ghi chú người viết để trong code: dòng `--` ngay trên procedure, dòng đầu file Python, hoặc tiêu đề notebook. Code không có ghi chú thì ô không có lời mô tả, tool không tự đặt ra.
+
+## So hai cột
+
+Dùng khi số của bạn lệch với bảng khác. Tool so những thứ quyết định con số: cột ngày, điều kiện lọc, một dòng là gì, công thức, bảng ghép, bảng gốc và chỗ sửa lại sau.
+
+- Tên cột và tên tắt khác nhau không sao, vì tool lần mỗi cột về bảng gốc rồi mới so.
+- Chỉ so được khi cả hai bảng có code trong thư mục đã đọc.
+- Tool không thấy dữ liệu. Chỗ khác nhau chưa chắc là lý do số lệch. Ngược lại, không thấy chỗ khác thì hãy so giờ chạy và ngày dữ liệu.
+- Phần nào tool không đọc rõ, hoặc còn code phía trước chưa đọc, trang có ghi.
 
 ## Các loại file đọc được
 

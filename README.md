@@ -61,6 +61,14 @@ Chỗ nào có nút **Chép câu kiểm** thì chép câu SQL đó, dán vào SQ
 
 > Tool chỉ đọc code, không thấy dữ liệu. A, B, C là chỗ **đáng nghi**, chưa chắc là chỗ sai.
 
+### Số của mình lệch với bảng của đội khác?
+
+Ở trang của một cột, bấm **So với cột khác** rồi chọn bảng kia. Tool đặt hai bên cạnh nhau và chỉ nêu chỗ khác:
+
+![So hai cột: lọc ngày theo cột khác nhau, một bên bỏ khách bị chặn, một bên tách thêm theo mức](docs/so-cot.jpg)
+
+Trong ví dụ này cả hai bảng đều có cột `ngay`, nhưng một bên lấy từ `luc_vao`, bên kia lấy từ `ngay_nap`. Tool lần về tận bảng gốc nên thấy được chỗ đó. Bấm một ô để tới đúng dòng code, bấm **Chép kết quả so** để gửi cho đội kia.
+
 ## Đưa code của bạn vào
 
 > Code công ty chỉ để trên máy được công ty cho phép. Đọc mục [Dùng trong công ty](#dùng-trong-công-ty) trước nhé.
@@ -74,12 +82,14 @@ data/
 └── jupyter/     các file .py, .ipynb
 ```
 
-### Oracle: xuất một file chứa mọi procedure
+### Oracle: một câu SQL lấy mọi procedure
 
-1. Chạy lệnh dưới, thay `TEN_SCHEMA` bằng tên schema của bạn. Nhiều schema thì cách nhau bằng dấu cách.
+Có 1.000 hay 10.000 bảng thì cũng làm đúng **một lần**, không phải gõ tên bảng nào.
+
+1. Chạy lệnh:
 
    ```
-   py -m oragraph queries TEN_SCHEMA
+   py -m oragraph queries
    ```
 
 2. Tool tạo thư mục `queries`. Mở file `04_source.sql` trong đó bằng SQL Developer, bấm `F9`.
@@ -117,6 +127,7 @@ py -m oragraph lookup data
 | Proc nào ghi bảng này? | Gõ tên bảng, nhìn dòng ngay dưới kết quả tìm |
 | Proc này làm gì? | Gõ tên proc, Enter |
 | Cột này tính ra sao, sao bị lệch? | Mở bảng, bấm tên cột |
+| Khác bảng của đội kia ở đâu? | Mở cột, bấm **So với cột khác** |
 | Muốn AI trả lời đúng hơn | Bấm **Chép tóm tắt cho AI**, xem [quy định công ty](#dùng-trong-công-ty) trước khi dán |
 
 Không nhớ tên thì gõ một phần. Bấm phím `/` để nhảy vào ô tìm.
@@ -179,8 +190,7 @@ Cửa sổ lệnh đang ở sai thư mục. Giải nén ZIP trên Windows hay ra
 <details>
 <summary><b>Tìm không thấy proc hoặc bảng</b></summary>
 
-- Proc: tài khoản Oracle chỉ xuất được proc nó có quyền xem. Nếu tài khoản xem được danh mục `DBA_`, chạy lại `py -m oragraph queries TEN_SCHEMA --dba` rồi xuất lại.
-- Proc nằm ở schema khác: thêm tên schema đó vào lệnh `queries`.
+- Proc: tài khoản Oracle chỉ xuất được proc nó có quyền xem. Nếu tài khoản xem được danh mục `DBA_`, chạy lại `py -m oragraph queries --dba` rồi xuất lại.
 - Vừa chép code mới vào: bấm **Đọc lại code**.
 </details>
 
@@ -193,7 +203,9 @@ Chỉ cần lúc lấy code về. Lúc mở tool thì không.
 <details>
 <summary><b>Có hàng nghìn bảng thì sao?</b></summary>
 
-Không phải làm gì thêm, một file `source.csv` chứa mọi proc. Hình chỉ vẽ phần quanh bảng bạn hỏi.
+Không phải làm gì thêm, một file `source.csv` chứa mọi proc. Đã thử với 10.000 bảng tự sinh. Hình chỉ vẽ phần quanh bảng bạn hỏi.
+
+Chỉ muốn lấy vài schema cho nhẹ thì ghi tên sau lệnh: `py -m oragraph queries SCHEMA_A SCHEMA_B`.
 </details>
 
 <details>

@@ -260,6 +260,34 @@ class SqlFiles(unittest.TestCase):
         self.assertEqual([[n, sorted(at)] for n, at in step["columns"][0]["unsure"]], [["X", ["K.GOC", "K.PHU"]]])
 
 
+class TwoTablesInALargeFolder(unittest.TestCase):
+    """With too much code for one picture, a second table brings its own way along."""
+
+    @classmethod
+    def setUpClass(cls):
+        folder = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(folder.cleanup)
+        for side in "AB":
+            for i in range(1, 13):
+                Path(folder.name, f"PR_{side}{i}.PROCEDURE.sql").write_text(f"PROCEDURE PR_{side}{i} IS\nBEGIN\n  INSERT INTO k.t_{side}{i} (x) SELECT s.x FROM k.t_{side}{i - 1} s;\nEND;\n", encoding="utf-8")
+        cls.catalog = Catalog([Path(folder.name)])
+
+    def tables(self, *names):
+        data = Picture(self.catalog, *[self.catalog.resolve(n) for n in names[:1]], versus=self.catalog.resolve(names[1]) if names[1:] else "").json()
+        return {p["name"] for p in data["pipelines"] if p["kind"] == "TABLE"}, data["lookup"]
+
+    def test_both_ways_are_there(self):
+        alone, both = self.tables("t_a12")[0], self.tables("t_a12", "t_b12")[0]
+        self.assertFalse(any(n.startswith("T_B") for n in alone))
+        self.assertTrue(alone < both and {"T_A12", "T_B12"} <= both)
+
+    def test_the_end_of_the_picture_is_not_the_end_of_the_way(self):
+        shown, lookup = self.tables("t_a12")
+        self.assertEqual(len(lookup["further"]), 1)
+        self.assertNotIn("T_A0", " ".join(lookup["further"]))
+        self.assertEqual(self.tables("t_a2")[1]["further"], [])
+
+
 class LookupPage(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -290,6 +318,11 @@ class LookupPage(unittest.TestCase):
         self.assertEqual(data["lookup"]["open"], "file/BANHANG.TB_DANG_NHAP")
         self.assertIn("missing", self.data(t="khong_co")["lookup"])
         self.assertEqual(self.get("../cli.py")[0], 404)
+
+    def test_two_tables_on_one_page(self):
+        data = self.data(t="BANHANG.TB_DANG_NHAP", v="DBT.CORE_DANG_NHAP")
+        self.assertEqual((data["lookup"]["start"], data["lookup"]["versus"]), (TABLE, "DBT.CORE_DANG_NHAP"))
+        self.assertIn("missing", self.data(t="tb_dang_nhap", v="khong_co")["lookup"])
 
     def test_api(self):
         self.assertEqual(json.loads(self.get("api/search", q="tb dang")[1])[0]["id"], TABLE)

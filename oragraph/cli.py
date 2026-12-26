@@ -28,7 +28,7 @@ def build_parser() -> argparse.ArgumentParser:
     commands = parser.add_subparsers(dest="command", required=True)
 
     q = commands.add_parser("queries", help="tạo file SQL đã điền tên schema để chạy trong SQL Developer")
-    q.add_argument("schemas", nargs="+", metavar="SCHEMA")
+    q.add_argument("schemas", nargs="*", metavar="SCHEMA", help="bỏ trống thì lấy mọi schema tài khoản xem được")
     q.add_argument("-o", "--out", type=Path, default=Path("queries"))
     q.add_argument("--dba", action="store_true", help="dùng bảng DBA_ thay cho ALL_, khi tài khoản có quyền xem danh mục nhưng không thấy trong ALL_")
     q.set_defaults(run=run_queries)

@@ -133,7 +133,7 @@ data/
 
 Xuất CSV bằng query thay thế:
 
-1. Chạy `py -m oragraph queries TEN_SCHEMA`. Tool tạo các file SQL trong thư mục `queries/`.
+1. Chạy `py -m oragraph queries`, thêm tên schema phía sau nếu chỉ muốn lấy vài schema. Tool tạo các file SQL trong thư mục `queries/`.
 2. Mở từng file trong SQL Developer, bấm `Ctrl+Enter`.
 3. Bấm chuột phải vào kết quả, chọn **Export**: dạng `csv`, có Header, `UTF-8`.
 4. Lưu vào thư mục của database đó với tên như sau:
@@ -235,7 +235,7 @@ Dùng Copilot CLI thì mở terminal trong `out/` rồi chạy. AI trên cloud s
 |---|---|
 | `ui` hoặc `ui data` | Mở giao diện. Thêm `--port 8000` để chọn cổng, `--no-open` để không tự mở trình duyệt |
 | `build data` | Tạo thư mục `out/`. Thêm `--open` để mở luôn |
-| `queries SCHEMA...` | Tạo file SQL đã điền tên schema |
+| `queries [SCHEMA...]` | Tạo file SQL để xuất code. Bỏ trống thì lấy mọi schema xem được |
 | `lookup THU_MUC...` | Tra cứu qua Oracle, dbt, Python và Hadoop. Xem [hướng dẫn tra cứu](tra-cuu.md) |
 | `explain BANG` hoặc `BANG.COT` | Câu trả lời ngắn bằng chữ, dùng cho AI |
 | `show ORDERS` | In các bảng nối với `ORDERS`. Thêm `--depth 2`, `--no-guess`, `--format mermaid` hoặc `json` |

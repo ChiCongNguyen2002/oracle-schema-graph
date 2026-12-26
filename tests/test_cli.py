@@ -97,6 +97,13 @@ class Demo(unittest.TestCase):
         self.assertEqual((len(data["tables"]), len(data["relations"])), (9, 8))
         self.assertEqual(self.run_cli("show", "nope", "-o", out)[0], 2)
 
+    def test_queries_without_a_schema_take_every_schema(self):
+        self.assertEqual(self.run_cli("queries", "-o", self.tmp / "all")[0], 0)
+        for path in sorted((self.tmp / "all").glob("0[1-6]*.sql")):
+            text = path.read_text(encoding="utf-8")
+            self.assertIn("owner NOT IN ('SYS', 'SYSTEM'", text)
+            self.assertNotIn("TEN_SCHEMA", text)
+
     def test_queries_are_filled(self):
         code, _ = self.run_cli("queries", "hr", "SALES", "-o", self.tmp / "q")
         self.assertEqual(code, 0)

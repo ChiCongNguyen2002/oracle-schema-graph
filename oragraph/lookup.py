@@ -39,7 +39,7 @@ class LookupHandler(Handler):
         server: LookupServer = self.server
         try:
             if parts.path == "/":
-                return self.reply(200, server.page(asked.get("t", "")), "text/html")
+                return self.reply(200, server.page(asked.get("t", ""), asked.get("v", "")), "text/html")
             if parts.path == "/api/search":
                 return self.reply(200, json.dumps(server.catalog.search(asked.get("q", ""), 60, asked.get("in", "")), ensure_ascii=False))
             if parts.path == "/api/explain":
@@ -71,26 +71,33 @@ class LookupServer(Server):
         with self.lock:
             self.catalog, self.pages = catalog, OrderedDict()
 
-    def page(self, name: str) -> str:
-        """Reading the steps takes a moment for a long package, so the last few pages are kept."""
+    def key(self, name: str) -> str:
+        """What a person typed, or an id of the viewer, as an id of the catalog."""
+        kind, _, rest = name.partition(".")
+        known = [f"hadoop:{rest}"] if kind in ("DBT", "HADOOP") else [f"oracle:{name}"]
+        return next((k for k in known if k in self.catalog.tables), None) or self.catalog.resolve(rest if kind in ("DBT", "HADOOP") else name)
+
+    def page(self, name: str, versus: str = "") -> str:
+        """Reading the steps takes a moment for a long package, so the last few pages are kept. versus: a second table, to compare with."""
         with self.lock:
             missing = ""
             try:
-                start = self.catalog.resolve(name) if name else ""
+                start, other = self.key(name) if name else "", self.key(versus) if versus else ""
             except InputError as error:
-                start, missing = "", str(error)
-            if start not in self.pages:
-                self.pages[start] = viewer_page(self.picture(start).json(), live=True)
+                start, other, missing = "", "", str(error)
+            asked = (start, other)
+            if asked not in self.pages:
+                self.pages[asked] = viewer_page(self.picture(start, other).json(), live=True)
                 while len(self.pages) > 6:
                     self.pages.popitem(last=False)
-            self.pages.move_to_end(start)
-            page = self.pages[start]
+            self.pages.move_to_end(asked)
+            page = self.pages[asked]
         return page.replace('"lookup":{', f'"lookup":{{"missing":{json.dumps(missing, ensure_ascii=False)},'.replace("<", "\\u003c"), 1) if missing else page
 
-    def picture(self, start: str) -> Picture:
+    def picture(self, start: str, versus: str = "") -> Picture:
         """With too much code for one picture, the first page shows one table as an example."""
         if start:
-            return Picture(self.catalog, start)
+            return Picture(self.catalog, start, versus=versus)
         whole = Picture(self.catalog)
         example = "" if whole.whole else self.catalog.example()
         return Picture(self.catalog, example, front=True) if example else whole
