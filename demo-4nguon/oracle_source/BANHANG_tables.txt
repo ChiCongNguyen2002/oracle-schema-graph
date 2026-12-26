@@ -7,3 +7,5 @@ TB_THONG_BAO|YES|5|Thông báo đã gửi
 TB_KHACH_QUAY_LAI|NO|6|Tỉ lệ khách quay lại
 TB_KPI_TUAN|NO|5|KPI tuần gửi ban lãnh đạo
 TB_NHAT_KY|NO|4|
+TB_KHACH|YES|3|Khách hàng, mỗi khách một dòng
+TB_DIA_CHI|YES|3|Địa chỉ của khách, một khách có thể có nhiều dòng

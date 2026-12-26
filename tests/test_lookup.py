@@ -329,6 +329,14 @@ class LookupPage(unittest.TestCase):
         for node in ("BANHANG.TB_DANG_NHAP", "DBT.DANG_NHAP_APP", "HADOOP.APP.THIET_BI", PACKAGE, "PROCEDURE:BANHANG.PKG_DANG_NHAP.CAP_NHAT", "BANHANG.TB_DANG_NHAP.SO_LAN_VAO", "DBT.DANG_NHAP_APP.SO_LAN_VAO"):
             self.assertIn(node.split(".")[-1], json.loads(self.get("api/explain", id=node)[1])["text"])
 
+    def test_tables_holding_a_column(self):
+        self.assertEqual(json.loads(self.get("api/columns", q="tinh")[1]), [{"name": "TINH_THANH", "tables": ["TB_KHACH", "TB_DIA_CHI"]}])
+        self.assertEqual(json.loads(self.get("api/columns", q="t")[1]), [])
+        held = {x["name"]: x for x in json.loads(self.get("api/holders", name="tinh_thanh")[1])}
+        self.assertEqual((held["TB_KHACH"]["pk"], held["TB_DIA_CHI"]["pk"]), (["MA_KHACH"], ["MA_KHACH", "LOAI"]))
+        self.assertEqual((held["TB_KHACH"]["columns"], held["TB_KHACH"]["comment"]), (["MA_KHACH", "TINH_THANH", "NGAY_MO"], "Khách hàng, mỗi khách một dòng"))
+        self.assertEqual(json.loads(self.get("api/holders", name="khong_co")[1]), [])
+
     def test_other_sites_are_refused(self):
         self.assertEqual(self.get("api/search", {"Host": "evil.test"}, q="tb")[0], 403)
         self.assertEqual(self.get("api/search", {"Origin": "http://evil.test"}, q="tb")[0], 403)

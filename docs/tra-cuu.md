@@ -28,7 +28,7 @@ py -m oragraph queries --out sql-can-chay
 
 Mở `04_source.sql` bằng SQL Developer, bấm F9, chuột phải vào kết quả, chọn Export, định dạng csv, tên file `source.csv`. File này thay cho hàng nghìn file proc tải lẻ.
 
-Nên chạy thêm, mỗi câu ra một file: `01_columns.sql` ra `columns.csv` (tên cột), `03_views.sql` ra `views.csv` (code của view), `05_jobs.sql` ra `jobs.csv` (lịch chạy), `06_tables.sql` ra `tables.csv` (mô tả bảng, để hình ghi tên dễ hiểu).
+Nên chạy thêm, mỗi câu ra một file: `01_columns.sql` ra `columns.csv` (tên cột), `02_keys.sql` ra `keys.csv` (khoá), `03_views.sql` ra `views.csv` (code của view), `05_jobs.sql` ra `jobs.csv` (lịch chạy), `06_tables.sql` ra `tables.csv` (mô tả bảng, để hình ghi tên dễ hiểu).
 
 Code của công ty chỉ nên nằm trên máy được công ty cho phép. Hỏi trước nếu chưa chắc.
 
@@ -50,6 +50,7 @@ Lần sau chỉ cần `py -m oragraph lookup`. Lúc này không cần mạng cô
 | Một cột tính ra sao? | Mở bảng, bấm tên cột | Công thức |
 | Số bị lệch thì kiểm ở đâu? | Mở bảng, bấm tên cột | Tối đa 3 chỗ nên kiểm trước, đánh dấu A, B, C |
 | Khác cột của bảng khác ở đâu? | Mở cột, bấm **So với cột khác** | Từng chỗ khác, hai bên cạnh nhau |
+| Thêm cột thì sửa ở đâu? | Mở bảng, bấm **Thêm cột vào bảng này** | Lấy từ bảng nào, sửa bước nào, có bị nhân dòng không |
 
 Không nhớ tên thì gõ một phần. Khi proc trên Oracle thay đổi, xuất lại `source.csv` rồi bấm **Đọc lại code**.
 
@@ -83,6 +84,25 @@ Dùng khi số của bạn lệch với bảng khác. Tool so những thứ quy�
 - Chỉ so được khi cả hai bảng có code trong thư mục đã đọc.
 - Tool không thấy dữ liệu. Chỗ khác nhau chưa chắc là lý do số lệch. Ngược lại, không thấy chỗ khác thì hãy so giờ chạy và ngày dữ liệu.
 - Phần nào tool không đọc rõ, hoặc còn code phía trước chưa đọc, trang có ghi.
+
+## Thêm cột
+
+Thử với `tb_dang_nhap` trong ví dụ: bấm **Thêm cột vào bảng này**, gõ `tinh`, chọn `tinh_thanh`.
+
+![Hai cách lấy cột tinh_thanh và các chỗ cần sửa](them-cot.jpg)
+
+Tool tìm hai kiểu, xếp cách ít rủi ro lên trước, hiện tối đa 3 cách:
+
+- **Cột đã có sẵn ở một bước phía trước.** Chỉ cần đưa cột đi tiếp, không ghép thêm bảng. Thử với `vao_dau`.
+- **Cột nằm ở bảng khác.** Tool tìm bước muộn nhất còn ghép được, để không vướng bước gom nhóm phía sau. Nút **Chép câu ghép** cho sẵn câu `LEFT JOIN`.
+
+Mỗi cách có danh sách chỗ cần sửa theo đúng thứ tự. Bấm một chỗ thì dòng code đó được tô bên phải. Bảng nào phải có cột mới trước khi chạy cũng được ghi ra.
+
+- Nhãn **An toàn** nói về số dòng, dựa vào code và khoá trong `keys.csv`. Nó không nói cột đó đúng nghiệp vụ. Cùng tên cột chưa chắc cùng nghĩa.
+- Bảng không có trong code thì chỉ tìm được khi có `columns.csv`. Bảng chưa rõ khoá thì có nút **Chép câu kiểm** để bạn tự chạy.
+- Model dbt kiểu `incremental` cần chạy lại toàn bộ thì dòng cũ mới có giá trị, trang có nhắc.
+- Bảng chưa có code ghi trên máy thì không có nút này, vì chưa biết phải sửa ở đâu.
+- Hãy chạy thử trên môi trường test trước, và so số dòng trước và sau.
 
 ## Các loại file đọc được
 
@@ -143,6 +163,7 @@ Bản tóm tắt có tên bảng và công thức. Hãy theo quy định của c
 
 - Chỉ biết những gì có trong thư mục đã đọc. Không thấy thì tool nói không thấy, không đoán.
 - Trong file Python, tool chỉ đọc công thức nằm trong câu SQL. Phép tính viết bằng pandas hay hàm Spark không được bung, hãy xem code bên phải.
+- File Python nạp bảng bằng pandas `to_sql`, bằng hàm dùng chung tự viết, hoặc để tên bảng trong file config thì tool chưa nối được. Bảng đó hiện là không thấy code ghi.
 - File Python ghi nhiều bảng thì mọi câu SQL được nối tới mọi bảng, và trang của file có ghi rõ điều này.
 - Mục "Số bị lệch?" chỉ ra chỗ đáng nghi trong code. Tool không xem dữ liệu, nên chỗ được nêu chưa chắc là chỗ sai, và lỗi thật có thể nằm ngoài danh sách.
 - Tên bảng ghép lúc chạy có thể bị thiếu. Chỗ chưa chắc được ghi ở phần lưu ý của file.

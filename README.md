@@ -69,6 +69,23 @@ Chỗ nào có nút **Chép câu kiểm** thì chép câu SQL đó, dán vào SQ
 
 Trong ví dụ này cả hai bảng đều có cột `ngay`, nhưng một bên lấy từ `luc_vao`, bên kia lấy từ `ngay_nap`. Tool lần về tận bảng gốc nên thấy được chỗ đó. Bấm một ô để tới đúng dòng code, bấm **Chép kết quả so** để gửi cho đội kia.
 
+### Muốn thêm một cột vào bảng?
+
+Mở bảng, bấm **Thêm cột vào bảng này**, gõ tên cột rồi chọn. Tool cho biết lấy từ bảng nào và phải sửa những bước nào, theo thứ tự:
+
+![Thêm cột tinh_thanh: lấy từ tb_khach thì an toàn, lấy từ tb_dia_chi thì dễ nhân dòng, kèm từng chỗ cần sửa](docs/them-cot.jpg)
+
+Trong ví dụ này có hai bảng cùng có `tinh_thanh`. Bảng `tb_khach` mỗi khách một dòng nên ghép vào không sao. Bảng `tb_dia_chi` mỗi khách có thể có nhiều dòng, ghép thẳng thì số bị nhân lên.
+
+| Nhãn | Nghĩa là |
+|---|---|
+| **An toàn** | Theo code và khoá của bảng, số dòng không đổi |
+| **Cần quyết** | Có bước gom nhóm hoặc bỏ dòng trùng. Bạn chọn cách tính |
+| **Kiểm trước** | Chưa biết khoá của bảng. Bấm **Chép câu kiểm**, chạy trước rồi mới ghép |
+| **Dễ nhân dòng** | Khoá của bảng cho thấy một dòng có thể ghép ra nhiều dòng |
+
+Muốn tool biết đủ cột và khoá thì xuất thêm `columns.csv` và `keys.csv` ở mục dưới. Tool chỉ gợi ý, không tự sửa code.
+
 ## Đưa code của bạn vào
 
 > Code công ty chỉ để trên máy được công ty cho phép. Đọc mục [Dùng trong công ty](#dùng-trong-công-ty) trước nhé.
@@ -99,8 +116,8 @@ Muốn hình đầy đủ hơn thì làm tương tự với các file này, khô
 
 | Chạy file | Lưu thành | Có thêm |
 |---|---|---|
-| `01_columns.sql` | `columns.csv` | Danh sách cột |
-| `02_keys.sql` | `keys.csv` | Khoá, để nhận ra chỗ bị cộng lặp |
+| `01_columns.sql` | `columns.csv` | Danh sách cột, để tìm bảng có cột muốn thêm |
+| `02_keys.sql` | `keys.csv` | Khoá, để nhận ra chỗ bị cộng lặp hoặc nhân dòng |
 | `03_views.sql` | `views.csv` | Code của view |
 | `05_jobs.sql` | `jobs.csv` | Lịch chạy |
 | `06_tables.sql` | `tables.csv` | Mô tả bảng, để hình ghi tên dễ hiểu |
@@ -128,6 +145,7 @@ py -m oragraph lookup data
 | Proc này làm gì? | Gõ tên proc, Enter |
 | Cột này tính ra sao, sao bị lệch? | Mở bảng, bấm tên cột |
 | Khác bảng của đội kia ở đâu? | Mở cột, bấm **So với cột khác** |
+| Thêm cột thì sửa ở đâu? | Mở bảng, bấm **Thêm cột vào bảng này** |
 | Muốn AI trả lời đúng hơn | Bấm **Chép tóm tắt cho AI**, xem [quy định công ty](#dùng-trong-công-ty) trước khi dán |
 
 Không nhớ tên thì gõ một phần. Bấm phím `/` để nhảy vào ô tìm.
@@ -167,6 +185,7 @@ Tool đọc code theo luật cố định, không dùng AI. Cùng một file th�
 **Chưa đọc được:**
 
 - Phép tính viết bằng pandas hoặc hàm Spark. Công thức nằm trong câu SQL của file Python thì đọc được
+- File Python nạp bảng bằng pandas `to_sql`, bằng hàm dùng chung tự viết, hoặc để tên bảng trong file config. Bảng đó sẽ hiện là không thấy code ghi
 - SQL ghép chuỗi lúc chạy, ví dụ `'DELETE FROM ' || ten_bang`
 - Code Oracle đã mã hoá (`wrapped`), cột do macro dbt sinh ra
 - `IF` nào sẽ đúng với dữ liệu thật, vì tool không chạy code

@@ -42,6 +42,10 @@ class LookupHandler(Handler):
                 return self.reply(200, server.page(asked.get("t", ""), asked.get("v", "")), "text/html")
             if parts.path == "/api/search":
                 return self.reply(200, json.dumps(server.catalog.search(asked.get("q", ""), 60, asked.get("in", "")), ensure_ascii=False))
+            if parts.path == "/api/columns":
+                return self.reply(200, json.dumps(server.catalog.column_names(asked.get("q", ""))))
+            if parts.path == "/api/holders":
+                return self.reply(200, json.dumps(server.catalog.holders(asked.get("name", "")), ensure_ascii=False))
             if parts.path == "/api/explain":
                 return self.reply(200, json.dumps({"text": server.explain(asked.get("id", ""))}, ensure_ascii=False))
             self.fail(404, "Không có trang này.")

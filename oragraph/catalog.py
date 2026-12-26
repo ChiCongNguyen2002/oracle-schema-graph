@@ -397,6 +397,28 @@ class Catalog:
         keep = max(limit // 2, limit - len(programs))
         return [x for x in ranked if x in tables[:keep] or x in programs[:limit - min(len(tables), keep)]]
 
+    def column_names(self, part: str, limit: int = 12) -> list[dict]:
+        """Columns of the exported tables whose name holds this text, with some of the tables they are in."""
+        part, found = part.strip().upper(), {}
+        if len(part) < 2:
+            return []
+        for path, table in self.schema.tables.items():
+            for name in table.columns:
+                if part in name:
+                    found.setdefault(name, []).append(path.split(".")[-1])
+        ranked = sorted(found, key=lambda n: (n != part, not n.startswith(part), len(n), n))[:limit]
+        return [{"name": n, "tables": found[n][:4]} for n in ranked]
+
+    def holders(self, name: str, limit: int = 40) -> list[dict]:
+        """The exported tables with a column of exactly this name, and what is known about their keys."""
+        name, found = name.strip().upper(), []
+        for path, table in self.schema.tables.items():
+            if name in table.columns:
+                entry = self.tables.get(f"{ORACLE}:{path}")
+                found.append({"system": ORACLE, "path": path, "name": table.name, "comment": entry.comment if entry else "", "readers": len(entry.readers) if entry else 0,
+                              "columns": list(table.columns), "pk": list(table.pk), "uniques": [list(u) for u in table.uniques]})
+        return sorted(found, key=lambda x: (-x["readers"], SPARE.search(x["name"]) is not None, x["path"]))[:limit]
+
     def most_used(self) -> list[Entry]:
         return sorted((e for e in self.tables.values() if e.writers and e.readers), key=lambda e: (-len(e.readers), e.name))
 
