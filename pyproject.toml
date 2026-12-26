@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "oracle-schema-graph"
+description = "Step-by-step data lineage map of Oracle exports and dbt models. Runs locally, no database connection, no dependencies."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+dependencies = []
+dynamic = ["version"]
+
+[project.scripts]
+oragraph = "oragraph.cli:entry"
+
+[tool.setuptools]
+packages = ["oragraph"]
+
+[tool.setuptools.package-data]
+oragraph = ["viewer.html", "THIRD_PARTY_LICENSE.txt", "sql/*.sql"]
+
+[tool.setuptools.dynamic]
+version = { attr = "oragraph.__version__" }
+
+[tool.ruff]
+line-length = 130
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]

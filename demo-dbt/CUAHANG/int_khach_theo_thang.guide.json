@@ -1,0 +1,17 @@
+{
+ "short": "Khách theo tháng",
+ "title": "Mỗi tháng, mỗi khách mua bao nhiêu",
+ "summary": "Lấy các đơn đã hoàn tất, cộng tiền theo từng khách trong từng tháng, rồi xếp hạng khách mua nhiều nhất.",
+ "row": "Một dòng là một khách trong một tháng.",
+ "labels": {"ma_khach": "Mã khách", "thang": "Tháng", "so_don": "Số đơn", "tong_tien": "Tổng tiền", "hang": "Hạng"},
+ "steps": {
+  "don_xong": {"title": "Lấy đơn đã xong", "text": "Chỉ giữ đơn hoàn tất, đổi ngày đặt thành tháng."},
+  "gom_thang": {
+   "title": "Gom theo tháng",
+   "text": "Cộng các đơn của cùng một khách trong cùng một tháng thành một dòng.",
+   "before": [{"name": "don_xong", "columns": ["ma_khach", "thang", "so_tien"], "rows": [["K1", "2026-01", 100], ["K1", "2026-01", 50], ["K2", "2026-01", 80]]}],
+   "after": {"name": "gom_thang", "columns": ["ma_khach", "thang", "so_don", "tong_tien"], "rows": [["K1", "2026-01", 2, 150], ["K2", "2026-01", 1, 80]], "hot": [2, 3]}
+  },
+  "xep_hang": {"title": "Xếp hạng khách", "text": "Trong mỗi tháng, khách có tổng tiền lớn nhất đứng hạng 1."}
+ }
+}

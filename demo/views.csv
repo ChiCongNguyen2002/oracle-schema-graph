@@ -1,0 +1,4 @@
+OWNER,VIEW_NAME,TEXT_LENGTH,TEXT
+SHOP,V_SALES,90,"SELECT o.order_id, e.emp_name
+FROM orders o, employees e
+WHERE o.seller = e.emp_no(+)"
