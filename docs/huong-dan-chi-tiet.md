@@ -2,6 +2,8 @@
 
 Tài liệu tra cứu, cần phần nào đọc phần đó. Mới dùng lần đầu thì xem [README](../README.md) trước.
 
+- [Màn hình toàn cảnh](#màn-hình-toàn-cảnh)
+- [Xuất code cho màn hình toàn cảnh](#xuất-code-cho-màn-hình-toàn-cảnh)
 - [Xếp file của nhiều database](#xếp-file-của-nhiều-database)
 - [Không dùng được Database Export](#không-dùng-được-database-export)
 - [Màn hình Các lớp](#màn-hình-các-lớp)
@@ -14,6 +16,99 @@ Tài liệu tra cứu, cần phần nào đọc phần đó. Mới dùng lần �
 - [Cấu trúc source](#cấu-trúc-source)
 
 Lệnh trong tài liệu viết theo Windows. Trên Mac và Linux, thay `py` bằng `python3`.
+
+## Màn hình toàn cảnh
+
+Lệnh `ui` vẽ mọi bảng, view và procedure của file xuất từ Oracle SQL Developer (hoặc model dbt) lên một sơ đồ. Thử với dữ liệu mẫu, một cửa hàng bịa có đơn hàng, khách, tiền hoàn và báo cáo doanh thu:
+
+```
+py -m oragraph ui demo-dwh
+```
+
+![Gõ tên một cột, đường đi của nó hiện ra từ báo cáo về tới bảng nguồn](demo.gif)
+
+### 1. Nhìn toàn cảnh
+
+![Toàn cảnh từ bảng nguồn tới báo cáo](toan-canh.jpg)
+
+Đọc sơ đồ **từ trên xuống**: trên là nơi dữ liệu vào, dưới là báo cáo.
+
+- Ô **tím** là chương trình (procedure, function, trigger). Bảng mà nó ghi ra nằm ngay trong ô.
+- Ô **xanh dương** là view.
+- Dấu **!** màu cam là chỗ nên kiểm lại.
+
+### 2. Hỏi một cột tính từ đâu
+
+Bấm phím `/`, gõ `thuan`, bấm Enter.
+
+![Truy cột thuan về tới bảng nguồn](truy-cot.jpg)
+
+- **Bên trái**: đường đi của cột, từ nguồn tới báo cáo.
+- **Ở giữa**: công thức ở từng chặng. Cuộn xuống cuối sẽ thấy cột này bắt đầu từ bốn bảng `chi_tiet_don`, `don_hang`, `hoan_tra` và `ty_gia`.
+- **Bên phải**: SQL gốc, dòng tính ra cột được tô cam.
+
+### 3. Tìm một con số sai
+
+Bấm **Toàn cảnh** để quay lại, bấm ô `v_phi_ship` có dấu **!**, rồi bấm bước **Kết quả**.
+
+![Tool chỉ ra phí ship bị cộng lặp](cong-lap.jpg)
+
+View này tính tổng phí ship, nhưng lại ghép đơn hàng với chi tiết từng mặt hàng. Ví dụ một đơn có phí ship 30.000 và 3 mặt hàng:
+
+| Đơn | Mặt hàng | Phí ship |
+|---|---|---|
+| 1001 | Áo | 30.000 |
+| 1001 | Quần | 30.000 |
+| 1001 | Mũ | 30.000 |
+| | **Tổng ra** | **90.000**, đúng phải là 30.000 |
+
+Câu SQL vẫn chạy, không báo lỗi gì, chỉ có số là sai. Oragraph nhìn vào khoá chính để nhận ra kiểu lỗi này.
+
+### Bảng thao tác nhanh
+
+| Muốn | Làm |
+|---|---|
+| Mở xem bên trong một ô | Bấm vào ô, hoặc bấm **+** |
+| Thu ô lại | Bấm **−** |
+| Đi từng bước | Phím `←` `→`, hoặc nút **Trước**, **Sau** |
+| Tìm cột, bảng, view, procedure | Phím `/` |
+| Quay lại | **Quay lại** hoặc **Toàn cảnh** |
+| Xem khoá và cách join giữa các bảng | **Quan hệ bảng** ở trên cùng |
+
+Nên mở cửa sổ rộng từ 1080 điểm ảnh để thấy đủ ba cột. Muốn thử thêm, thay `demo-dwh` bằng `demo-sqldeveloper` (ba database) hoặc `demo-dbt` (model dbt).
+
+## Xuất code cho màn hình toàn cảnh
+
+**Bước 1. Xuất code từ SQL Developer.** Vào **Tools > Database Export**, chọn connection rồi đặt:
+
+| Mục | Đặt | Vì sao |
+|---|---|---|
+| Export DDL | **Tick** | Đây là phần tool cần |
+| Show Schema | **Tick** | Để biết bảng thuộc schema nào |
+| Export Data | **Bỏ tick** | Tool không cần dữ liệu trong bảng |
+| Loại đối tượng | Tables, Views, Constraints, Ref Constraints, Procedures, Functions, Packages, Triggers, Synonyms | Thiếu loại nào thì sơ đồ thiếu phần đó |
+
+Tên mục có thể khác đôi chút tuỳ phiên bản. Xuất xong, mở file ra kiểm lại là không có dữ liệu hay mật khẩu.
+
+**Bước 2. Xếp vào thư mục.** Mỗi database một thư mục con. Tên thư mục là tên hiện trên sơ đồ:
+
+```
+data/
+├── BANHANG/
+│   └── export.sql
+└── NHANSU/
+    └── export.sql
+```
+
+**Bước 3. Mở sơ đồ.**
+
+```
+py -m oragraph ui data
+```
+
+Có nhiều database thì cứ thêm thư mục con. Tool nối chúng với nhau qua db link có trong code.
+
+**Dùng dbt?** Bỏ các file model `.sql` vào thư mục con như trên, tool tự nhận ra.
 
 ## Xếp file của nhiều database
 
